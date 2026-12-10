@@ -425,15 +425,15 @@ print("The satellite moves ~450 km per minute along track.")
 ## How to read the results
 
 **The task.** For each minute in the **test period (Nov 2005 – Jan 2006)**, a policy gives a
-score. The radar is switched on for the highest-scoring minutes, up to a power budget.
+score. The radar is switched on when the score is high enough **and its battery has charge**.
 
 **Key terms**
 
 | term | meaning |
 |---|---|
-| **duty cycle *d*** | share of minutes the radar is on (the power budget). 20% = on for 1 minute in 5. |
-| **capture@d** | share of rainy minutes (≥ 1 mm/hr {T['footprint']}) that fall in the radar-on minutes. The main metric. Random gets *d*. |
-| **mass-capture@d** | share of the total *amount* of rain in radar-on minutes (heavy rain counts more). |
+| **battery** | a radar minute uses 5% of the charge, a sunlit minute gives 1% back, and nothing comes back in eclipse. That sustains about **11 radar minutes per 92-minute orbit** (`baselines/battery.py`; the 18- and 23-minute versions are sensitivity cases). It is a scenario for a power-limited radar: this mission's own radar can run almost continuously. |
+| **capture** | share of rainy minutes (≥ 1 mm/hr {T['footprint']}) that fall in the radar-on minutes. The main metric. |
+| **mass-capture** | share of the total *amount* of rain in radar-on minutes (heavy rain counts more). |
 | **AUC** | how well the score ranks rainy above dry minutes overall (0.5 = random, 1 = perfect). |
 | **AP** | average precision; like AUC but focused on the rainy minutes (random = the rain rate). |
 
@@ -451,7 +451,7 @@ score. The radar is switched on for the highest-scoring minutes, up to a power b
 | P8 oracle | knows the true rain: the upper bound, not achievable |
 
 **How the numbers are made honest.** Models are trained on Jun–Sep 2005, the decision
-threshold for each budget is set on Oct 2005, and everything is scored on Nov 2005 – Jan 2006.
+threshold is set on Oct 2005 (the strictest one that still spends the battery), and everything is scored on Nov 2005 – Jan 2006.
 One weather step is dropped at each boundary so no 30-minute snapshot appears on both sides.
 """)
 
@@ -467,8 +467,8 @@ print(f"results computed on sha256 {meta['data_sha256'][:16]}... with lightgbm {
     md(r"""
 ## E3. Main result: how much rain does each policy catch?
 
-The curve shows capture as the duty cycle grows. A good policy rises steeply on the left:
-it catches a lot of rain while the radar is on only a small share of the time.
+The curve shows capture as the radar gets more minutes per orbit. A good policy rises steeply on the left:
+it catches a lot of rain in only a few radar minutes.
 """)
 
     code(r"""
@@ -477,15 +477,15 @@ e3, curves, boot = r("e3_capture_table"), r("e3_capture_curves"), r("e10_bootstr
 fig, ax = plt.subplots(1, 2, figsize=(14, 5))
 for name, g in curves.groupby("policy", sort=False):
     ref = name in ("P1 random", "P8 oracle")
-    ax[0].plot(100 * g.d, 100 * g.capture, "--" if ref else "-", lw=1.6,
+    ax[0].plot(g.minutes_per_orbit, 100 * g.capture, "--" if ref else "-", lw=1.6,
                color="0.55" if ref else None, label=name)
-ax[0].axvline(20, color="k", lw=.8, ls=":")
-ax[0].set(xlabel="duty cycle d (% of minutes radar on)", ylabel="capture (% of rainy minutes)",
-          xlim=(0, 100), ylim=(0, 101), title="Capture vs duty cycle (test period)")
+ax[0].axvline(11.6, color="k", lw=.8, ls=":")
+ax[0].set(xlabel="radar minutes per orbit", ylabel="capture (% of rainy minutes)",
+          xlim=(0, 92), ylim=(0, 101), title="Capture vs radar time (test period)")
 ax[0].legend(fontsize=8)
 
-b = boot[boot.metric == "capture@20%"].set_index("policy")
-bar = e3.set_index("policy")["capture@20%"]
+b = boot[boot.metric == "capture@11min"].set_index("policy")
+bar = e3.set_index("policy")["capture@11min"]
 colors = ["0.6" if p in ("P1 random", "P8 oracle") else "#3182bd" for p in bar.index]
 ax[1].barh(bar.index, 100 * bar.values, color=colors)
 for p in b.index:
@@ -494,21 +494,22 @@ for p in b.index:
 for i, v in enumerate(bar.values):
     ax[1].text(100 * v + 1, i, f"{100 * v:.1f}%", va="center", fontsize=9)
 ax[1].invert_yaxis(); ax[1].set_xlim(0, 112)
-ax[1].set(xlabel="capture at 20% duty (%), with 95% bootstrap CI", title="Rain caught with the radar on 20% of the time")
+ax[1].set(xlabel="capture (%), with 95% bootstrap CI", title="Rain caught on the 11-minute battery")
 plt.tight_layout(); plt.show()
 
-show = e3.set_index("policy")[["auc", "ap", "capture@10%", "capture@20%", "capture@30%", "mass_capture@20%"]]
+show = e3.set_index("policy")[["auc", "ap", "capture@11min", "capture@18min", "capture@23min", "mass_capture@11min", "minutes_per_orbit", "minutes_max"]]
 display(show.style.format({c: "{:.3f}" for c in ["auc", "ap"]} |
-                          {c: "{:.1%}" for c in show.columns if "capture" in c}))
+                          {c: "{:.1%}" for c in show.columns if "capture" in c} |
+                          {c: "{:.1f}" for c in show.columns if c.startswith("minutes")}))
 
 p6, p5, p4, p1 = (bar[k] for k in ["P6 gradient boosting", "P5 logistic regression", "P4 single threshold", "P1 random"])
-oracle20 = bar["P8 oracle"]
+best = bar["P8 oracle"]
 display(Markdown(
-    f"**Takeaway.** With the radar on 20% of the time, the best fixed policy (gradient boosting) "
+    f"**Takeaway.** On the 11-minute battery, the best fixed policy (gradient boosting) "
     f"catches **{pct(p6)}** of rainy minutes, versus {pct(p1)} for random, {pct(p4)} for a "
     f"single-feature rule and {pct(p5)} for logistic regression. That is "
-    f"**{p6 / p1:.1f}x random**. The oracle shows the ceiling: at 20% duty it catches {pct(oracle20)}, "
-    f"since {pct(curves.base_rate.iloc[0])} of test minutes are rainy. "
+    f"**{p6 / p1:.1f}x random**. A gate that knew the rain would catch {pct(best)} on the same battery, "
+    f"with {pct(curves.base_rate.iloc[0])} of test minutes rainy. "
     f"The small neural network (P7) reaches {pct(bar['P7 MLP'])} with AUC "
     f"{e3.set_index('policy').auc['P7 MLP']:.3f}, against gradient boosting's "
     f"{e3.set_index('policy').auc['P6 gradient boosting']:.3f} (E10 tests whether the gap is real)."))
@@ -530,13 +531,13 @@ every resample.
     code(r"""
 ci = boot.pivot(index="policy", columns="metric", values=["mean", "ci_low", "ci_high"])
 tbl = pd.DataFrame({m: [f"{ci.loc[p, ('mean', m)]:.3f}  [{ci.loc[p, ('ci_low', m)]:.3f}, {ci.loc[p, ('ci_high', m)]:.3f}]"
-                        for p in ci.index] for m in ["auc", "ap", "capture@13%", "capture@20%"]}, index=ci.index)
+                        for p in ci.index] for m in ["auc", "ap", "capture@11min", "capture@18min"]}, index=ci.index)
 display(tbl)
 order = ["P2 geometry LR", "P4 single threshold", "P5 logistic regression", "P6 gradient boosting"]
 overlap = [(a, b_) for a, b_ in zip(order, order[1:])
-           if ci.loc[a, ("ci_high", "capture@20%")] >= ci.loc[b_, ("ci_low", "capture@20%")]]
+           if ci.loc[a, ("ci_high", "capture@11min")] >= ci.loc[b_, ("ci_low", "capture@11min")]]
 display(Markdown("**Ladder.** " + ("Every step up the ladder (geometry → single feature → linear → "
-        "boosting) has non-overlapping 95% intervals for capture@20%: each step is a real improvement."
+        "boosting) has non-overlapping 95% intervals for capture@11min: each step is a real improvement."
         if not overlap else f"Overlapping intervals: {overlap}.")))
 
 paired = r("e10_bootstrap_paired")
@@ -544,16 +545,16 @@ best = paired.best.iloc[0]
 pt = paired.assign(**{"difference [95% CI]": [f"{m:+.3f}  [{lo:+.3f}, {hi:+.3f}]" for m, lo, hi in
                                               zip(paired.mean_diff, paired.ci_low, paired.ci_high)]})
 display(Markdown(f"**Paired differences: {best} minus each other policy**"))
-display(pt.pivot(index="other", columns="metric", values="difference [95% CI]")[["auc", "ap", "capture@13%", "capture@20%"]])
+display(pt.pivot(index="other", columns="metric", values="difference [95% CI]")[["auc", "ap", "capture@11min", "capture@18min"]])
 runner = paired.loc[paired.metric == "auc"].sort_values("mean_diff").other.iloc[0]
 close = paired[paired.other == runner].set_index("metric")
 real = (close.ci_low > 0) | (close.ci_high < 0)
 display(Markdown(
     f"**Takeaway ({best} vs {runner}, the closest policy).** AUC difference {close.loc['auc', 'mean_diff']:+.3f} "
     f"[{close.loc['auc', 'ci_low']:+.3f}, {close.loc['auc', 'ci_high']:+.3f}], {best.split()[0]} ahead in "
-    f"{100 * close.loc['auc', 'share_best_ahead']:.1f}% of resamples; capture@20% difference "
-    f"{100 * close.loc['capture@20%', 'mean_diff']:+.1f} points "
-    f"[{100 * close.loc['capture@20%', 'ci_low']:+.1f}, {100 * close.loc['capture@20%', 'ci_high']:+.1f}]. "
+    f"{100 * close.loc['auc', 'share_best_ahead']:.1f}% of resamples; capture@11min difference "
+    f"{100 * close.loc['capture@11min', 'mean_diff']:+.1f} points "
+    f"[{100 * close.loc['capture@11min', 'ci_low']:+.1f}, {100 * close.loc['capture@11min', 'ci_high']:+.1f}]. "
     + (f"The interval excludes zero for {', '.join(real[real].index)}."
        if real.any() else "Every interval includes zero: the two are statistically tied.")
     + (f" Not significant for {', '.join(real[~real].index)}." if real.any() and (~real).any() else "")))
@@ -568,11 +569,11 @@ on both sides of train/test. That leaks information and can flatter the model.
 
     code(r"""
 e1 = r("e1_split").set_index("split")
-display(e1[["n_train", "n_test", "duty", "capture", "mass_capture", "precision", "lift", "auc", "ap"]].round(3))
+display(e1.round(3))
 rb, tb = e1.loc["random 30%"], e1.loc["time-blocked"]
 display(Markdown(
-    f"**Takeaway.** Logistic regression at 13% duty: AUC {rb.auc:.3f} (random split) vs {tb.auc:.3f} "
-    f"(time-blocked); capture {pct(rb.capture)} vs {pct(tb.capture)}. The paper reports the "
+    f"**Takeaway.** Logistic regression: AUC {rb.auc:.3f} (random split) vs {tb.auc:.3f} "
+    f"(time-blocked). The paper reports the "
     "time-blocked numbers because they are the honest test of generalising to new weather."))
 """)
 
@@ -631,9 +632,9 @@ for var, name in [("prectot", "total precipitation"), ("preccon", "convective pr
     g = e4[e4.variable == var]
     tbl = pd.DataFrame({
         m: g.pivot(index="trained_on", columns="scored_on", values=m).stack()
-        for m in ["capture@20%", "precision@20%", "auc"]})
+        for m in ["capture@11min", "precision@11min", "auc"]})
     display(Markdown(f"**{name.capitalize()}** (rows: trained on → scored on)"))
-    display(tbl.style.format({"capture@20%": "{:.1%}", "precision@20%": "{:.1%}", "auc": "{:.3f}"}))
+    display(tbl.style.format({"capture@11min": "{:.1%}", "precision@11min": "{:.1%}", "auc": "{:.3f}"}))
 
 def cell(var, train, score, m):
     g = e4[(e4.variable == var) & (e4.trained_on == f"{var}_{train}") & (e4.scored_on == f"{var}_{score}")]
@@ -646,9 +647,9 @@ for var, name in [("prectot", "Total"), ("preccon", "Convective")]:
         f"{name} precipitation occurs in {pct(pr[f'{var}_{own}'])} of test minutes {WHERE[own]} but "
         f"{pct(pr[f'{var}_swath'])} {WHERE['swath']}; {pct(e4m['swath_pos_label_neg_share'][var])} of "
         f"swath-rainy minutes have none {WHERE[own]}, and scoring on the swath label moves precision from "
-        f"{pct(cell(var, own, own, 'precision@20%'))} to {pct(cell(var, own, 'swath', 'precision@20%'))} "
-        f"and capture from {pct(cell(var, own, own, 'capture@20%'))} to "
-        f"{pct(cell(var, own, 'swath', 'capture@20%'))}.")
+        f"{pct(cell(var, own, own, 'precision@11min'))} to {pct(cell(var, own, 'swath', 'precision@11min'))} "
+        f"and capture from {pct(cell(var, own, own, 'capture@11min'))} to "
+        f"{pct(cell(var, own, 'swath', 'capture@11min'))}.")
 for g in GEOMS[2:]:
     text.append(f"A {g}-only radar on this orbit would find total precipitation in "
                 f"{pct(pr[f'prectot_{g}'])} of minutes, against {pct(pr[f'prectot_{own}'])} {WHERE[own]}.")
@@ -672,17 +673,17 @@ which is how a real policy would run.
 e5, night = r("e5_tiers"), r("e5_night_curves")
 fig, ax = plt.subplots(1, 2, figsize=(14, 4.5))
 x = np.arange(len(e5)); w = 0.27
-for i, (c, lb) in enumerate([("day_capture@20%", "day only"), ("night_capture@20%", "night only"),
-                             ("switched_capture@20%", "switched day/night")]):
+for i, (c, lb) in enumerate([("day_capture@11min", "day only"), ("night_capture@11min", "night only"),
+                             ("switched_capture@11min", "switched day/night")]):
     ax[0].bar(x + (i - 1) * w, 100 * e5[c], w, label=lb)
-ax[0].set(xticks=x, xticklabels=e5.tier, ylabel="capture @ 20% duty (%)", title="Capture by feature tier")
-for i in np.flatnonzero(e5["night_capture@20%"].isna()):
+ax[0].set(xticks=x, xticklabels=e5.tier, ylabel="capture (%)", title="Capture by feature tier, 11-minute battery")
+for i in np.flatnonzero(e5["night_capture@11min"].isna()):
     ax[0].text(x[i], 2, "n/a\nat night", ha="center", fontsize=8)
 ax[0].legend()
 for name, g in night.groupby("tier", sort=False):
-    ax[1].plot(100 * g.d, 100 * g.capture, label=name)
+    ax[1].plot(100 * g.duty, 100 * g.capture, label=name)
 ax[1].plot([0, 100], [0, 100], "--", color="0.6", label="random")
-ax[1].set(xlabel="duty cycle (%)", ylabel="capture (%)", title="Night only: capture vs duty cycle")
+ax[1].set(xlabel="share of night minutes the radar is on (%)", ylabel="capture (%)", title="Night only: capture vs radar time")
 ax[1].legend(); plt.tight_layout(); plt.show()
 display(e5.set_index("tier").style.format("{:.3f}", na_rep="n/a (no optical depth at night)"))
 t = e5.set_index("tier")
@@ -690,25 +691,25 @@ display(Markdown(
     f"**Takeaway.** Running day/night switched, dropping optical depth keeps "
     f"**{pct(t.loc['A_notau', 'retention_vs_A'])}** of Tier A's capture, and thermal-only (B) keeps "
     f"{pct(t.loc['B', 'retention_vs_A'])}. Geometry alone (C) keeps {pct(t.loc['C', 'retention_vs_A'])}. "
-    f"At night the best tiers catch {pct(t['night_capture@20%'].max())} at 20% duty, vs "
-    f"{pct(t.loc['A', 'day_capture@20%'])} by day with optical depth."))
+    f"On the same battery, a night-only radar catches {pct(t['night_capture@11min'].max())}, vs "
+    f"{pct(t.loc['A', 'day_capture@11min'])} for a day-only radar with optical depth."))
 """)
 
     md(r"""
 ## E6. Where does the policy work best?
 
-One global threshold (set for 20% duty overall) applied to each latitude band and surface type.
-"Duty" shows how much of the budget each stratum ends up using.
+One battery run over whole orbits, then split by latitude band and surface type. "Duty" is the
+share of each stratum's minutes the radar was on.
 """)
 
     code(r"""
 e6 = r("e6_strata").set_index("stratum")
 fig, ax = plt.subplots(1, 2, figsize=(14, 4))
 ax[0].barh(e6.index, e6.auc, color="#756bb1"); ax[0].set(xlim=(0.5, 1), xlabel="AUC", title="Ranking skill by stratum")
-ax[1].barh(e6.index, 100 * e6["capture@20%"], color="#3182bd", label="capture")
+ax[1].barh(e6.index, 100 * e6["capture@11min"], color="#3182bd", label="capture")
 ax[1].barh(e6.index, 100 * e6.duty, color="#fd8d3c", alpha=.7, height=.4, label="duty used")
-ax[1].axvline(20, color="k", ls=":", lw=.8)
-ax[1].set(xlabel="%", title="Capture and duty used, global 20% threshold"); ax[1].legend()
+ax[1].axvline(12.5, color="k", ls=":", lw=.8)
+ax[1].set(xlabel="%", title="Capture and radar time, 11-minute battery"); ax[1].legend()
 for a in ax: a.invert_yaxis()
 plt.tight_layout(); plt.show()
 display(e6.round(3))
@@ -718,9 +719,9 @@ wet, dry = bands.base_rate.idxmax(), bands.base_rate.idxmin()
 display(Markdown(
     f"**Takeaway.** Ranking is strongest for **{hi}** (AUC {e6.loc[hi, 'auc']:.3f}, rain in "
     f"{pct(e6.loc[hi, 'base_rate'])} of minutes) and weakest for **{lo}** ({e6.loc[lo, 'auc']:.3f}, "
-    f"{pct(e6.loc[lo, 'base_rate'])}). The rainiest band, {wet}, uses {pct(e6.loc[wet, 'duty'])} duty under "
-    f"the global threshold against {pct(e6.loc[dry, 'duty'])} in {dry}: a single threshold spends the "
-    "budget where rain is most frequent."))
+    f"{pct(e6.loc[lo, 'base_rate'])}). The rainiest band, {wet}, has the radar on for {pct(e6.loc[wet, 'duty'])} of its "
+    f"minutes against {pct(e6.loc[dry, 'duty'])} in {dry}: a single threshold spends the "
+    "battery where rain is most frequent."))
 """)
 
     md(r"""
@@ -729,20 +730,19 @@ display(Markdown(
 
     code(r"""
 e7 = r("e7_label_sensitivity")
-piv = e7.pivot(index="label", columns="model", values=["base_rate_test", "auc", "ap", "capture@d=base_rate"])
+piv = e7.pivot(index="label", columns="model", values=["base_rate_test", "auc", "ap", "capture@11min"])
 display(piv.round(3))
 lg = e7[e7.model == "lgbm"].set_index("label")
 lr = e7[e7.model == "lr"].set_index("label")
 wins = int((lg.auc > lr.auc.reindex(lg.index)).sum())
 heavy, conv = f"{LABEL} >= 5 mm/hr", f"{CONV} >= 1 mm/hr"
 display(Markdown(
-    "Here the duty cycle is set equal to each label's rain rate, so a perfect policy would catch 100%. "
     f"**Takeaway.** Gradient boosting beats logistic regression in AUC on {wins} of {len(lr)} labels "
     f"(boosting AUC {lg.auc.min():.3f}–{lg.auc.max():.3f}). The rarer labels (≥ 5 mm/hr: "
     f"{pct(lg.loc[heavy, 'base_rate_test'])} of minutes; convective ≥ 1 mm/hr: "
     f"{pct(lg.loc[conv, 'base_rate_test'])}) reach AP {lg.loc[heavy, 'ap']:.3f} and {lg.loc[conv, 'ap']:.3f}, "
-    f"and a budget equal to their rarity catches {pct(lg.loc[heavy, 'capture@d=base_rate'])} and "
-    f"{pct(lg.loc[conv, 'capture@d=base_rate'])} of them."))
+    f"and the 11-minute battery catches {pct(lg.loc[heavy, 'capture@11min'])} and "
+    f"{pct(lg.loc[conv, 'capture@11min'])} of them."))
 """)
 
     md(r"""
@@ -821,14 +821,14 @@ e2b = e2[e2.policy == "P6 gradient boosting"]
 summary = pd.DataFrame({
     "value": [f"{len(rows):,} one-minute decisions, G5NR weather 2005-06-01 .. 2006-02-01",
               pct(curves.base_rate.iloc[0]),
-              f"{pct(e3i.loc['P6 gradient boosting', 'capture@20%'])} (random {pct(e3i.loc['P1 random', 'capture@20%'])})",
+              f"{pct(e3i.loc['P6 gradient boosting', 'capture@11min'])} (random {pct(e3i.loc['P1 random', 'capture@11min'])})",
               f"{e3i.loc['P6 gradient boosting', 'auc']:.3f}",
-              f"{pct(e3i.loc['P6 gradient boosting', 'mass_capture@20%'])}",
+              f"{pct(e3i.loc['P6 gradient boosting', 'mass_capture@11min'])}",
               f"{pct(t.loc['A_notau', 'retention_vs_A'])} of full skill",
               f"{e2b.auc.min():.3f} – {e2b.auc.max():.3f}",
               ", ".join(top[:3])]},
-    index=[M.title, f"rainy minutes in test (>= 1 mm/hr, {GEOMS[0]})", "best baseline capture @ 20% duty",
-           "best baseline AUC", "best baseline rain-amount capture @ 20%",
+    index=[M.title, f"rainy minutes in test (>= 1 mm/hr, {GEOMS[0]})", "best baseline capture, 11-minute battery",
+           "best baseline AUC", "best baseline rain-amount capture, 11-minute battery",
            "without optical depth (night-capable)", "best baseline AUC range across held-out months",
            "most important features"])
 display(summary)
@@ -836,9 +836,9 @@ display(summary)
 
     md(rf"""
 **What this means for the RL work.** These are the numbers to beat: a learned gating policy
-under the same 20% budget has to catch more than the gradient-boosting baseline's share of rainy
-minutes on the same test period, or show that it uses the budget better (for example, by
-adapting the duty cycle to the weather it sees, which a fixed threshold cannot do).
+on the same battery has to catch more than the gradient-boosting baseline's share of rainy
+minutes on the same test period, for example by saving charge for rain it expects
+later in the orbit, which a fixed threshold cannot do.
 
 CSV exports for visualisation are produced by `task_outputs/export_trackwise.py --mission {m.name}`
 into `exports/` (not in git); the Cesium CZML files go to `cesium/` (see the export cell above).

@@ -14,7 +14,8 @@ regimes. The **Chronological future-season stress test** below separately asks h
 June–September and October transfers into November–January, including the existing February tail.
 The latter is not evidence of general all-season performance. LOMO trains on the other seven
 G5NR weather months, which may include months after the held-out month. All preprocessing and
-thresholds use training-side data. Quantile gates have nominal budgets, not guaranteed test duty.
+thresholds use training-side data. Every gate runs on a battery: a radar minute uses 5% of the charge,
+a sunlit minute returns 1%, eclipse returns nothing, which sustains about 11 radar minutes per orbit.
 
 This section reads generated results and verifies fold definitions with `baselines.core`; it has
 no independent split logic and performs no model fitting, extraction or export. Provenance checks
@@ -38,31 +39,31 @@ display(pd.DataFrame(season_meta['folds']))
 season_read = lambda name: pd.read_csv(SEASON_RES / (name + '.csv'))
 '''.replace('MISSION_PLACEHOLDER',repr(mission))),md('''## E2/E3: every held-out month, every policy
 
-The table uses a nominal 20% training-score budget. Read event/mass capture alongside precision,
-base rate and realized duty; P8 alone uses held-out truth as an unattainable reference.
+The table uses the 11-minute battery. Read event/mass capture alongside precision, base rate and the
+radar minutes actually used; P8 alone uses held-out truth as an unattainable reference.
 The summary weights months equally and reports sample SD and min–max, not a pooled score.
 '''),code('''season_monthly = season_read('e2_monthly')
-season_20 = season_monthly[(season_monthly.budget_rule == 'fixed') & np.isclose(season_monthly.nominal_budget, .20)]
+season_main = season_monthly[season_monthly.budget == 11]
 with pd.option_context('display.max_rows', None):
-    display(season_20[['held_out_month','policy','n_train','n_test','base_rate','nominal_budget','realized_duty','auc','average_precision','capture','mass_capture','precision']].round(4))
+    display(season_main[['held_out_month','policy','n_train','n_test','base_rate','minutes_per_orbit','auc','average_precision','capture','mass_capture','precision']].round(4))
 season_summary = season_read('e2_summary')
-for metrics in [('auc','average_precision'),('capture','mass_capture'),('precision','realized_duty','base_rate')]:
-    columns = ['policy','nominal_budget'] + [f'{metric}_{stat}' for metric in metrics for stat in ['mean','std','min','max']]
-    display(season_summary.loc[np.isclose(season_summary.nominal_budget, .20), columns].round(4))
+for metrics in [('auc','average_precision'),('capture','mass_capture'),('precision','minutes_per_orbit','base_rate')]:
+    columns = ['policy','budget'] + [f'{metric}_{stat}' for metric in metrics for stat in ['mean','std','min','max']]
+    display(season_summary.loc[season_summary.budget == 11, columns].round(4))
 SEASON_FIG = SEASON_ROOT / 'docs/baseline_paper/figures' / SEASON_MISSION.name / 'seasonal_lomo'
 for filename in ['monthly_auc.png','monthly_capture.png','seasonal_capture_curves.png','monthly_base_rate_and_duty.png','chronological_vs_seasonal.png']:
     display(Image(filename=str(SEASON_FIG / filename)))
 '''),md('''## E4–E8: geometry, illumination, geography, labels and availability
 
-Every table retains the held-out weather month. E6 uses the global training-fold threshold without
-stratum retuning. E7 median labels and base-rate budgets are defined on training rows. E8 records
+Every table retains the held-out weather month. E6 splits one battery run by
+stratum, without retuning. E7 median labels are defined on training rows. E8 records
 availability before fitting, including whether each feature can receive a training-fitted missing
 indicator. Full tables remain in the CSVs; the displays below expose all monthly records.
 '''),code('''for experiment in ['e4_label_geometry','e5_tiers','e6_strata','e7_label_sensitivity','e8_missing_data']:
     display(Markdown('### ' + experiment))
     table = season_read(experiment)
-    if 'nominal_budget' in table:
-        table = table[np.isclose(table.nominal_budget, .20)]
+    if 'budget' in table:
+        table = table[table.budget == 11]
     with pd.option_context('display.max_rows', None):
         display(table.drop(columns=['dataset_hash','train_months','buffer_steps'], errors='ignore').round(4))
 '''),md('''## E10/E11: within-month uncertainty and seasonal importance
@@ -90,7 +91,8 @@ def comparison_cells():
 EarthCARE and TRMM are evaluated separately on the same omitted G5NR weather month with all fitting,
 calibration and testing restricted to `|lat| <= 35.2°`. Mission labels remain distinct. Transfer
 uses shared features and target-side other-seven-month unlabeled scores for threshold calibration.
-Local-time strata retain global thresholds. The historical chronological E12 section below answers
+The battery clock stops outside that band;
+half of EarthCARE's low-latitude minutes are in eclipse, so it gets less radar time there than TRMM. Local-time strata split one battery run. The historical chronological E12 section below answers
 a different transfer question and must not be mixed into seasonal averages.
 '''),nbf.v4.new_code_cell('''from pathlib import Path
 import sys, json

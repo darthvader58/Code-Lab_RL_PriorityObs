@@ -37,7 +37,7 @@ orbit geometry? They differ in orbit and radar:
 
 This notebook asks four questions (docs/baseline_paper/07_experiments.md, E12):
 
-1. **Side by side.** How do base rate, skill and budgeted capture compare?
+1. **Side by side.** How do base rate, skill and capture on one battery compare?
 2. **Transfer.** Does a policy trained on one mission work on the other?
 3. **Local time.** Is TRMM's gate better or worse at EarthCARE's two local times than at other hours?
 4. **Diurnal cycle.** How much of the day's rain falls outside EarthCARE's windows?
@@ -91,32 +91,31 @@ print(f"EarthCARE windows: {' and '.join(hhmm(n) for n in NODES)} local time, +/
 ## 1. Side by side
 
 Each mission's own policies (P5 logistic regression, P6 gradient boosting; Tier A inputs), trained on
-June–September and tested on November–February inside the shared band. *Oracle capture@20%* is the
-best any gate could do: when more than 20% of minutes are rainy, even a perfect gate cannot catch
-them all. *Tier B retention* is the share of P6's capture@20% kept without optical depth (the inputs
+June–September and tested on November–February inside the shared band. The radar runs
+on the 11-minute battery, whose clock stops outside the band. Half of EarthCARE's minutes there are in
+eclipse, so its radar runs less (`duty`). *Oracle capture* is the best any gate could do on that battery. *Tier B retention* is the share of P6's capture@11min kept without optical depth (the inputs
 that also work at night).
 """)
 
     code(r"""
 comp = read("e12_comparison")
 show = comp.set_index(["mission", "policy"])[["n_test", "base_rate", "swath_rate", "swath_inflation", "auc", "ap",
-                                              "capture@13%", "capture@20%", "oracle_capture@20%",
-                                              "mass_capture@20%", "tier_b_retention@20%"]]
+                                              "capture@11min", "capture@18min", "oracle_capture@11min",
+                                              "mass_capture@11min", "tier_b_retention@11min"]]
 display(show.style.format({"n_test": "{:,}", "swath_inflation": "{:.2f}x", "auc": "{:.3f}", "ap": "{:.3f}",
-                           **{c: "{:.1%}" for c in ["base_rate", "swath_rate", "capture@13%", "capture@20%",
-                                                    "oracle_capture@20%", "mass_capture@20%",
-                                                    "tier_b_retention@20%"]}}))
+                           **{c: "{:.1%}" for c in ["base_rate", "swath_rate", "capture@11min", "capture@18min",
+                                                    "oracle_capture@11min", "mass_capture@11min",
+                                                    "tier_b_retention@11min"]}}))
 
 curves = read("e12_capture_curves")
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
 for ax, pol in zip(axes, (P5, P6)):
     for name, g in curves[curves.policy == pol].groupby("mission", sort=False):
-        ax.plot(g["d"], g["capture"], color=COLOR[name], lw=2, label=f"{name}")
-        ax.plot(g["d"], g["oracle"], "--", color=COLOR[name], lw=1, label=f"{name} oracle")
+        ax.plot(g["duty"], g["capture"], color=COLOR[name], lw=2, label=f"{name}")
+        ax.plot(g["oracle_duty"], g["oracle"], "--", color=COLOR[name], lw=1, label=f"{name} oracle")
     ax.plot([0, 1], [0, 1], ":", color="0.5", label="random")
-    ax.axvline(0.2, color="0.4", lw=0.8, ls=":")
-    ax.set(title=pol, xlabel="duty cycle d (share of minutes the radar is on)",
-           ylabel="capture@d (own radar label)", xlim=(0, 1), ylim=(0, 1.01))
+    ax.set(title=pol, xlabel="share of minutes the radar is on",
+           ylabel="capture (own radar label)", xlim=(0, 1), ylim=(0, 1.01))
     ax.legend(fontsize=8, loc="lower right")
 plt.tight_layout()
 plt.show()
@@ -125,11 +124,11 @@ e, t = (comp[(comp.mission == n) & (comp.policy == P6)].iloc[0] for n in ("Earth
 display(Markdown(f'''
 **Takeaway.** With similar imager inputs the two gates rank minutes about equally well
 (P6 AUC {e.auc:.3f} vs. {t.auc:.3f}) and lose about the same share without optical depth
-(Tier B keeps {e["tier_b_retention@20%"]:.0%} vs. {t["tier_b_retention@20%"]:.0%}). They differ in what
+(Tier B keeps {e["tier_b_retention@11min"]:.0%} vs. {t["tier_b_retention@11min"]:.0%}). They differ in what
 the radar sees: TRMM's swath label is positive in {t.base_rate:.0%} of minutes against EarthCARE's
-{e.base_rate:.0%} at nadir, so at 20% duty TRMM's gate catches {t["capture@20%"]:.0%} of rainy minutes
-out of a possible {t["oracle_capture@20%"]:.0%}, while EarthCARE's catches {e["capture@20%"]:.0%} out of
-{e["oracle_capture@20%"]:.0%}. TRMM is limited by its budget, EarthCARE by its skill. Scoring
+{e.base_rate:.0%} at nadir, so on the 11-minute battery TRMM's gate catches {t["capture@11min"]:.0%} of rainy minutes
+out of a possible {t["oracle_capture@11min"]:.0%}, while EarthCARE's catches {e["capture@11min"]:.0%} out of
+{e["oracle_capture@11min"]:.0%}. TRMM is limited mostly by its battery, EarthCARE mostly by its skill. Scoring
 against the imager swath instead of the radar inflates the positive class
 {e.swath_inflation:.2f}x for EarthCARE but only {t.swath_inflation:.2f}x for TRMM, whose radar
 already covers a wide swath.
@@ -146,8 +145,8 @@ proxies plus geometry, or geometry alone (Tier C). Two label settings:
 - **own radar**: train on the source mission's own label, score the target's own label, as a gate
   carried from one mission to the other would be.
 
-Thresholds come from the target's unlabeled validation scores: setting a duty budget needs no rain
-labels. *Loss* is the target's own policy's capture@20% minus the transferred policy's, in points
+Thresholds come from the target's unlabeled validation scores: the battery rule needs no rain
+labels. *Loss* is the target's own policy's capture minus the transferred policy's, in points
 (negative: the transferred policy does better).
 """)
 
@@ -156,25 +155,25 @@ tr = read("e12_transfer")
 cross = tr[tr.trained_on != tr.tested_on].copy()
 cross["direction"] = cross.trained_on + " -> " + cross.tested_on
 loss = cross.pivot_table(index=["features", "label", "model"], columns="direction",
-                         values="capture_loss_points@20%")
-display(Markdown("**Capture@20% loss from transfer (points)**"))
+                         values="capture_loss_points@11min")
+display(Markdown("**Capture loss from transfer, 11-minute battery (points)**"))
 display(loss.style.format("{:+.1f}").background_gradient(cmap="RdBu_r", vmin=-5, vmax=5))
 
 full = tr.pivot_table(index=["features", "label", "model", "trained_on"], columns="tested_on",
-                      values="capture@20%")
-display(Markdown("**Capture@20%, trained on (rows) x tested on (columns)**"))
+                      values="capture@11min")
+display(Markdown("**Capture on the 11-minute battery, trained on (rows) x tested on (columns)**"))
 display(full.style.format("{:.1%}"))
 
 ec_tr = cross[(cross.direction == "EarthCARE -> TRMM") & (cross.features == "shared cloud + geometry")
               & (cross.label == "nadir")].set_index("model")
-worst = cross.loc[cross["capture_loss_points@20%"].idxmax()]
+worst = cross.loc[cross["capture_loss_points@11min"].idxmax()]
 display(Markdown(f'''
 **Takeaway.** A policy trained on EarthCARE loses
-{ec_tr.loc[P6, "capture_loss_points@20%"]:.1f} points of capture@20% on TRMM with gradient boosting
-({ec_tr.loc[P5, "capture_loss_points@20%"]:.1f} with logistic regression; nadir label, shared
-features). The largest loss in any setting or direction is {worst["capture_loss_points@20%"]:.1f}
+{ec_tr.loc[P6, "capture_loss_points@11min"]:.1f} points of capture on TRMM with gradient boosting
+({ec_tr.loc[P5, "capture_loss_points@11min"]:.1f} with logistic regression; nadir label, shared
+features). The largest loss in any setting or direction is {worst["capture_loss_points@11min"]:.1f}
 points ({worst.direction}, {worst.model}, {worst.label} label, {worst.features}), and
-{(cross["capture_loss_points@20%"] < 0).sum()} of {len(cross)} transfers do better than the target's own
+{(cross["capture_loss_points@11min"] < 0).sum()} of {len(cross)} transfers do better than the target's own
 policy. Weather seen only at ~14:00 and ~02:00 is enough to rank minutes at every hour about as well
 as weather from all hours. Both datasets share the same simulated weather and identically computed
 features, so real sensor differences could still widen the gap.
@@ -184,8 +183,9 @@ features, so real sensor differences could still widen the gap.
     md(r"""
 ## 3. Local time
 
-TRMM's own policy, scored separately inside EarthCARE's windows and at all other hours, each group
-with its own validation threshold so each spends exactly 20% of its minutes. The interval comes from
+TRMM's own policy, run over whole orbits on the 11-minute battery, then scored separately inside
+EarthCARE's windows and at all other hours. `duty` is the share of each group's minutes the radar was
+on; read capture next to it. The interval comes from
 resampling whole test days (minutes on one day share weather). EarthCARE's own policy, all of whose
 minutes are inside the windows, is listed for comparison.
 """)
@@ -198,13 +198,13 @@ display(gap.set_index(["label", "model"]).style.format(
      "gap_ci_low": "{:+.1f}", "gap_ci_high": "{:+.1f}"}))
 groups = lt[~lt.group.str.startswith("hour")]
 display(groups.set_index(["mission", "label", "model", "group"]).style.format(
-    {"n_test": "{:,}", "base_rate": "{:.1%}", "auc": "{:.3f}", "capture@20%": "{:.1%}",
-     "oracle_capture@20%": "{:.1%}", "lift@20%": "{:.2f}"}))
+    {"n_test": "{:,}", "base_rate": "{:.1%}", "duty": "{:.1%}", "auc": "{:.3f}", "capture@11min": "{:.1%}",
+     "lift@11min": "{:.2f}"}))
 
 hourly = lt[(lt.mission == "TRMM") & lt.group.str.startswith("hour")].copy()
 hourly["h"] = hourly.group.str[5:].astype(int) + 0.5
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
-for ax, metric, lab in ((axes[0], "auc", "AUC"), (axes[1], "capture@20%", "capture@20% (per-hour budget)")):
+for ax, metric, lab in ((axes[0], "auc", "AUC"), (axes[1], "capture@11min", "capture (11-minute battery)")):
     shade_windows(ax)
     for (label, model), g in hourly.groupby(["label", "model"]):
         ax.plot(g["h"], g[metric], "-o", ms=3, lw=1.4, label=f"{label} label, {model.split()[0]}")
@@ -217,23 +217,21 @@ plt.show()
 
 g6 = gap[(gap.label == "TRMM radar") & (gap.model == P6)].iloc[0]
 excl = (gap.gap_ci_low > 0).all() or (gap.gap_ci_high < 0).all()
-# the two windows separately: mean of the per-hour capture@20% over each window's hours
-h6 = hourly[(hourly.label == "TRMM radar") & (hourly.model == P6)].set_index("h")["capture@20%"]
+# the two windows separately: mean of the per-hour capture over each window's hours
+h6 = hourly[(hourly.label == "TRMM radar") & (hourly.model == P6)].set_index("h")["capture@11min"]
 near = lambda n: np.abs((h6.index - n + 12) % 24 - 12) < HW
 night, day = h6[near(NODES[0])].mean(), h6[near(NODES[1])].mean()
 rest = h6[~near(NODES[0]) & ~near(NODES[1])].mean()
 display(Markdown(f'''
 **Takeaway.** Inside EarthCARE's windows TRMM's gate catches {g6.capture_in_windows:.1%} of rainy
-minutes at 20% duty, against {g6.capture_other_hours:.1%} at other hours (P6, radar label; gap
+minutes on the 11-minute battery, against {g6.capture_other_hours:.1%} at other hours (P6, radar label; gap
 {g6.gap_points:+.1f} points, 95% CI [{g6.gap_ci_low:+.1f}, {g6.gap_ci_high:+.1f}]). Across both models and
 both labels the gap is {gap.gap_points.min():+.1f} to {gap.gap_points.max():+.1f} points, and
-{"every interval excludes zero" if excl else "not every interval excludes zero"}. Rain is
-{"easier" if g6.gap_points > 0 else "harder"} to find at EarthCARE's sampling times, so EarthCARE's
-results slightly {"overstate" if g6.gap_points > 0 else "understate"} gating skill relative to the full day.
+{"every interval excludes zero" if excl else "the intervals include zero, so no difference is shown: EarthCARE's two sampling times look representative of the full day for this purpose"}.
 
-The two windows are not alike. Averaged over their hours (P6, radar label, per-hour budget), capture@20%
+The two windows are not alike. Averaged over their hours (P6, radar label), capture
 is {day:.1%} around {hhmm(NODES[1])} and {night:.1%} around {hhmm(NODES[0])}, against {rest:.1%} at the
-other hours: the advantage comes from the {"afternoon" if day - rest > night - rest else "night"} window.
+other hours.
 '''))
 """)
 
@@ -290,10 +288,10 @@ summary = pd.DataFrame([
     ("decisions in the shared band", f"EarthCARE {meta['data']['EarthCARE']['rows_in_band']:,}, TRMM {meta['data']['TRMM']['rows_in_band']:,}"),
     ("base rate, own radar label", f"EarthCARE {e.base_rate:.1%}, TRMM {t.base_rate:.1%}"),
     ("P6 AUC", f"EarthCARE {e.auc:.3f}, TRMM {t.auc:.3f}"),
-    ("P6 capture@20% (oracle)", f"EarthCARE {e['capture@20%']:.1%} ({e['oracle_capture@20%']:.0%}), TRMM {t['capture@20%']:.1%} ({t['oracle_capture@20%']:.1%})"),
-    ("transfer loss EarthCARE -> TRMM, P6, nadir label", f"{ec_tr.loc[P6, 'capture_loss_points@20%']:.1f} points"),
-    ("largest transfer loss, any setting", f"{worst['capture_loss_points@20%']:.1f} points"),
-    ("TRMM capture@20% in vs. outside EarthCARE windows (P6)", f"{g6.capture_in_windows:.1%} vs. {g6.capture_other_hours:.1%}, gap {g6.gap_points:+.1f} [{g6.gap_ci_low:+.1f}, {g6.gap_ci_high:+.1f}]"),
+    ("P6 capture, 11-minute battery (oracle)", f"EarthCARE {e['capture@11min']:.1%} ({e['oracle_capture@11min']:.0%}), TRMM {t['capture@11min']:.1%} ({t['oracle_capture@11min']:.1%})"),
+    ("transfer loss EarthCARE -> TRMM, P6, nadir label", f"{ec_tr.loc[P6, 'capture_loss_points@11min']:.1f} points"),
+    ("largest transfer loss, any setting", f"{worst['capture_loss_points@11min']:.1f} points"),
+    ("TRMM capture in vs. outside EarthCARE windows (P6)", f"{g6.capture_in_windows:.1%} vs. {g6.capture_other_hours:.1%}, gap {g6.gap_points:+.1f} [{g6.gap_ci_low:+.1f}, {g6.gap_ci_high:+.1f}]"),
     ("rain amount inside EarthCARE windows", f"{1 - a.rain_amount_outside_windows:.1%} of the day's (windows = {a.window_share_of_hours:.1%} of hours)"),
 ], columns=["quantity", "value"]).set_index("quantity")
 display(summary)
