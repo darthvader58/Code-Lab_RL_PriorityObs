@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from .battery import MAIN
 from .missions import ROOT, get_mission
 
 # categorical slots in fixed order (dataviz reference palette, light mode); grey for references
@@ -54,19 +55,20 @@ def fig_capture(res, out, log):
     fig, ax = plt.subplots(figsize=(6.2, 4.4))
     for name, g in c.groupby("policy", sort=False):
         if name in ("P1 random", "P8 oracle"):
-            ax.plot(g["d"], g["capture"], "--", color=REF, lw=1.2, label=name)
+            ax.plot(g["minutes_per_orbit"], g["capture"], "--", color=REF, lw=1.2, label=name)
         else:
-            ax.plot(g["d"], g["capture"], color=POLICY_COLOR[name], lw=2, label=name)
-    best = c[(c.policy == "P6 gradient boosting") & np.isclose(c.d, 0.20)].iloc[0]
-    ax.axvline(0.20, color=INK2, lw=0.8, ls=":")
-    ax.plot(0.20, best.capture, "o", ms=8, color=POLICY_COLOR["P6 gradient boosting"],
+            ax.plot(g["minutes_per_orbit"], g["capture"], color=POLICY_COLOR[name], lw=2, label=name)
+    best = c[(c.policy == "P6 gradient boosting") & (c.budget == MAIN)].iloc[0]
+    x = best.minutes_per_orbit
+    ax.axvline(x, color=INK2, lw=0.8, ls=":")
+    ax.plot(x, best.capture, "o", ms=8, color=POLICY_COLOR["P6 gradient boosting"],
             mec="white", mew=2, zorder=5)
-    ax.annotate(f"{best.capture:.1%} at 20% duty", (0.20, best.capture), xytext=(0.23, 0.92),
+    ax.annotate(f"{best.capture:.1%} at {x:.0f} min per orbit", (x, best.capture), xytext=(24, 0.08),
                 color=INK, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8))
-    ax.set(xlim=(0, 1), ylim=(0, 1.01), xlabel="duty cycle d (fraction of minutes the radar is on)",
-           ylabel="capture@d (share of rainy minutes caught)",
-           title="Capture vs. duty cycle, time-blocked test block (Nov 2005 – Jan 2006)")
-    pct(ax), pct(ax, "x")
+    ax.set(xlim=(0, 92), ylim=(0, 1.01), xlabel="radar minutes per orbit",
+           ylabel="capture (share of rainy minutes caught)",
+           title="Capture vs. radar time, time-blocked test block (Nov 2005 – Jan 2006)")
+    pct(ax)
     ax.legend(loc="lower right", fontsize=8)
     save(fig, out, "fig3_capture_curves.png", log)
 
@@ -94,19 +96,19 @@ def fig_label_geometry(m, res, out, log):
     pct(ax)
     ax.legend(fontsize=7.5, loc="upper right")
 
-    # (b) precision@20% of the nadir-trained policy, scored on each label
+    # (b) precision@11min of the nadir-trained policy, scored on each label
     ax = axes[1]
     own = g[g.trained_on == g.scored_on.str.replace("swath", "nadir")]
     own = own[own.trained_on.str.endswith("nadir")]
     for i, v in enumerate(names):
-        r = own[own.variable == v].set_index("scored_on")["precision@20%"]
+        r = own[own.variable == v].set_index("scored_on")["precision@11min"]
         p_f, p_s = r[m.label_geometries[v][0]], r[m.label_geometries[v][1]]
         ax.bar(i - 0.2, p_f, 0.38, color=SLOTS[0])
         ax.bar(i + 0.2, p_s, 0.38, color=SLOTS[1])
         ax.text(i - 0.2, p_f, f"{p_f:.1%}", ha="center", va="bottom", fontsize=8, color=INK)
         ax.text(i + 0.2, p_s, f"{p_s:.1%}", ha="center", va="bottom", fontsize=8, color=INK)
     ax.set_xticks(x, ["total", "convective"])
-    ax.set(title="(b) Precision at 20% duty, same policy", ylim=(0, 0.9))
+    ax.set(title="(b) Precision on the 11-minute battery", ylim=(0, 0.9))
     pct(ax)
 
     # (c) nadir positive rate by latitude, whole dataset
@@ -158,17 +160,17 @@ def fig_tiers(res, out, log):
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9))
     ax = axes[0]
     for tier, g in n.groupby("tier", sort=False):
-        ax.plot(g["d"], g["capture"], color=colors[tier], lw=2, label=TIER_NAME[tier])
+        ax.plot(g["duty"], g["capture"], color=colors[tier], lw=2, label=TIER_NAME[tier])
     ax.plot([0, 1], [0, 1], "--", color=REF, lw=1.2, label="random")
-    ax.set(xlim=(0, 1), ylim=(0, 1.01), xlabel="duty cycle d", ylabel="capture@d",
-           title="(a) Night only: capture vs. duty cycle by feature tier")
+    ax.set(xlim=(0, 1), ylim=(0, 1.01), xlabel="share of night minutes the radar is on", ylabel="capture",
+           title="(a) Night only: capture vs. radar time by tier")
     pct(ax), pct(ax, "x")
     ax.legend(loc="lower right", fontsize=8)
 
     ax = axes[1]
     x = np.arange(len(t))
-    cols = [("day_capture@20%", "day", SLOTS[0]), ("night_capture@20%", "night", SLOTS[6]),
-            ("switched_capture@20%", "day/night switched", SLOTS[2])]
+    cols = [("day_capture@11min", "day", SLOTS[0]), ("night_capture@11min", "night", SLOTS[6]),
+            ("switched_capture@11min", "day/night switched", SLOTS[2])]
     for k, (col, lab, c) in enumerate(cols):
         vals = t[col].values
         ax.bar(x + (k - 1) * 0.27, np.nan_to_num(vals), 0.25, color=c, label=lab)
@@ -177,7 +179,7 @@ def fig_tiers(res, out, log):
                     "n/a" if np.isnan(v) else f"{v:.0%}", ha="center", va="bottom",
                     fontsize=7, color=INK)
     ax.set_xticks(x, [TIER_NAME[s] for s in t.tier])
-    ax.set(ylim=(0, 0.8), title="(b) Capture at 20% duty, LightGBM")
+    ax.set(ylim=(0, 0.8), title="(b) Capture on the 11-minute battery, LightGBM")
     pct(ax)
     ax.legend(fontsize=7.5, loc="upper right", ncols=3)
     fig.tight_layout()
@@ -191,7 +193,7 @@ def fig_strata(res, out, log):
     for ax, col, title, lim, fmt in [
             (axes[0], "base_rate", "(a) Base rate", (0, 0.25), "{:.1%}"),
             (axes[1], "auc", "(b) ROC-AUC", (0.8, 1.0), "{:.3f}"),
-            (axes[2], "capture@20%", "(c) Capture, global 20% threshold", (0, 1), "{:.1%}")]:
+            (axes[2], "capture@11min", "(c) Capture, 11-minute battery", (0, 1), "{:.1%}")]:
         ax.hlines(y, lim[0], s[col], color=GRID, lw=1.5)
         ax.plot(s[col], y, "o", ms=8, color=SLOTS[0], mec="white", mew=2)
         for yi, v in zip(y, s[col]):
@@ -215,7 +217,7 @@ def fig_supplementary(m, res, out, log):
     b = pd.read_csv(res / "e10_bootstrap.csv")
     fig, axes = plt.subplots(1, 2, figsize=(10, 3))
     for ax, metric, title in [(axes[0], "auc", "(a) ROC-AUC"),
-                              (axes[1], "capture@20%", "(b) Capture at 20% duty")]:
+                              (axes[1], "capture@11min", "(b) Capture on the 11-minute battery")]:
         r = b[b.metric == metric].iloc[::-1]
         y = np.arange(len(r))
         for yi, (_, row) in zip(y, r.iterrows()):
