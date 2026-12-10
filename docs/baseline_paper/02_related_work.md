@@ -24,8 +24,16 @@ against a dynamic-programming expert — outperform the best heuristic by 10.0% 
 [breitfeld2025learning]. DT has been demonstrated in flight on the CogniSAT-6 smallsat
 [dt2025cognisat6].
 
-**Point to make:** this paper does not claim onboard targeting or RL-for-targeting as new. It
-studies a different variant (Section 2.5).
+The closest work to ours is inside this programme. SMICES [swope2021smices] is a JPL mission concept
+in which a radiometer looks ahead and a steerable radar, power-limited to 20% of the time, measures the storms it
+finds. The simulations built on it give the radar a battery: in [candela2022dt] each 2-second
+measurement costs 5% of the charge and each step returns 1%, values chosen to produce that 20%. The learned policies
+of [breitfeld2025learning] see the state of charge and plan with it.
+
+**Point to make:** an onboard policy that switches a power-limited radar from passive measurements,
+and RL for that task, are *not* new, and the paper must say so. What this paper adds is in
+Section 2.6: real mission orbits and radar footprints, a fixed radar that cannot be steered, a
+battery that stops charging in eclipse, and a comparison across missions.
 
 ## 2.3 Onboard machine learning hardware
 
@@ -52,7 +60,9 @@ Two families of spaceborne radar matter here.
 
 Small radar platforms such as RainCube [peral2019raincube] and the planned INCUS constellation of
 three small satellites with RainCube-heritage scanning Ka-band radars [tanelli2023incus] make
-duty-cycled radar operation a realistic design question.
+power-limited radar operation a realistic design question. RainCube ran its radar one orbit in four to
+recharge between passes, and CloudSat ran its radar only in sunlight after a 2011 battery failure
+[cloudsat_battery]: the limit we model has been met in flight.
 
 **Points to make:** (1) studies that score targeting policies against gridded or imager-scale truth
 implicitly assume the instrument sees the whole scene; for a nadir radar it does not (Section 4).
@@ -70,20 +80,21 @@ precipitation well, but has a documented split-ITCZ bias. Mission-architecture t
 
 ## 2.6 Positioning table (put this table in the paper)
 
-| | DT (JPL) | This work |
+| | DT and SMICES (JPL) | This work |
 |---|---|---|
-| Decision | where to point / what to image | whether an active radar fires (on/off) |
-| Constraint | slew time, pointing | power / duty-cycle budget *d* |
+| Decision | where to point the instrument, and when to spend energy on it | whether a fixed radar fires (on/off) |
+| Constraint | energy (5% per measurement, 1% back every step), slewing, pointing | energy (5% per radar minute, 1% back per **sunlit** minute, nothing in eclipse) |
 | Information source | separate lookahead sensor, 60–90 s lead | co-located visible/infrared imager, ~simultaneous with the radar (EarthCARE, TRMM, FY-3G) |
-| Truth | scene-scale value (cloud-free area, storm) | precipitation in the radar's own footprint (nadir line or scanned swath) |
+| Truth | scene-scale value (cloud-free area, storm class) | precipitation in the radar's own footprint (nadir line or scanned swath) |
 | Hidden information | none | radar-only features revealed after firing (future work) |
-| Platform | CogniSAT-6 (flown) | EarthCARE, TRMM, FY-3G geometry + G5NR (simulated); three separate cases |
-| Learner | DP expert → IL / RL | static baselines (this paper) → RL (next paper) |
+| Platform | one simulated satellite; DT flown on CogniSAT-6 | EarthCARE, TRMM, FY-3G geometry + G5NR (simulated); three separate cases |
+| Learner | heuristics, DP expert → IL / RL | static baselines (this paper) → RL (next paper) |
 
 ## 2.7 Gap statement (closing sentence of the section)
 
-> To our knowledge, no published benchmark evaluates autonomous, budget-constrained prioritization of
-> a spaceborne radar's observations from co-located passive context, scored against the radar's own footprint, compares it across
+> Energy-limited, autonomous radar targeting has been studied for a steerable radar with a lookahead
+> sensor. To our knowledge, no published benchmark evaluates it for a fixed radar from co-located
+> passive context, on an eclipse-aware battery, scored against the radar's own footprint, compares it across
 > missions with different orbits, radar geometries, and passive sensors, or reports how much of that
 > skill survives with features cheap enough to compute onboard.
 

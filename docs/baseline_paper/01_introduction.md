@@ -16,14 +16,17 @@ one concrete instance of the problem — when to activate a spacecraft's active 
 
 Spaceborne cloud and precipitation radars measure what passive sensors cannot: the vertical
 structure of cloud and precipitation. That capability is expensive. EarthCARE's Cloud Profiling Radar
-(CPR) draws roughly 308 W, comparable to the ATLID lidar (310 W), while its Multi-Spectral Imager
+(CPR) draws roughly 300 W, comparable to the ATLID lidar (310 W), while its Multi-Spectral Imager
 (MSI) is a low-power passive instrument imaging a 150 km swath continuously.
 
-The radars on EarthCARE, TRMM, and FY-3G all run continuously. The question this paper asks is aimed at
-the next generation of radar missions — small satellites and constellations where power, thermal, or
-downlink budgets may not allow a radar to run all the time. On such a mission, the radar can only be
-switched on for a fraction *d* of each orbit, and the choice of *which* minutes matters: a radar
-running over clear sky collects nothing a passive sensor could not have reported.
+The radars on EarthCARE and TRMM were given enough solar power and battery to run almost
+continuously; for FY-3G's we found no published limit. The question this paper asks is aimed at
+the next generation of radar missions — small satellites and constellations whose batteries cannot
+carry a radar all the way around the orbit. Such a radar runs on stored charge that the solar arrays
+replace only in sunlight, and more than a third of a low-Earth orbit is in eclipse. We model that battery
+directly (§5.3): it sustains about 11 radar minutes per 92-minute orbit. The choice of *which*
+minutes then matters: a radar running over clear sky spends charge and collects nothing a passive
+sensor could not have reported.
 
 Three flown missions carry a radar beside a visible/infrared imager on one spacecraft, and they differ
 in exactly the ways that should change how well a passive-informed gate can work:
@@ -69,17 +72,18 @@ give a different answer. One model trained on all three would have to reduce the
 they share and would blur exactly the differences this paper measures; cross-mission transfer is
 tested separately (E12) after each mission is done.
 
-This is the simplest form of the problem: each decision is scored independently (a contextual
-bandit). Sequential structure — battery state, and radar-only features that become visible after
-firing — is deliberately left out of this paper (see `08_limitations_future_work.md`) so that the
-baselines here become the reference point later RL policies must beat, one per mission.
+The battery makes the decisions sequential: a minute of radar now is charge that is not there for a
+storm later in the orbit. The policies in this paper do not plan for that. Each is a score with one
+fixed threshold, and the battery simply refuses the radar when it is empty. That is deliberate (see
+`08_limitations_future_work.md`): these are the static baselines that a policy which does plan, the
+RL follow-up, must beat on the same battery, one per mission.
 
 ## 1.3 Why a baseline paper first
 
 - The program's goal is RL-based prioritization; RL needs a defined environment and a bar to beat.
   These benchmarks are that environment and bar, one per mission.
 - A learned sequential policy is only interesting if it beats a well-tuned static classifier
-  thresholded to the same budget. That bar does not exist yet for any of the three missions.
+  on the same battery. That bar does not exist yet for any of the three missions.
 - The evaluation choices — label geometry, train/test split, metric — change the conclusions more
   than the choice of learner. They should be fixed and published before any RL result.
 - The onboard-compute objection ("a satellite cannot run an RL agent") is answerable with
@@ -93,8 +97,9 @@ baselines here become the reference point later RL policies must beat, one per m
    feature tiers, validity flags, and a published hash.
 2. **A label-geometry finding:** scoring a nadir radar against imager-swath truth roughly doubles the
    positive class; the size of the same effect for scanning radars is measured.
-3. **Budget-constrained baselines per mission**, reported as capture-vs-duty-cycle curves under a
-   leakage-free, time-blocked split.
+3. **Battery-constrained baselines per mission**: the share of rainy minutes each policy catches on
+   an eclipse-aware battery, and how that changes with battery size, under a leakage-free,
+   time-blocked split.
 4. **An onboard-feasibility analysis per mission** comparing full, cheap, and geometry-only feature
    tiers, day and night, with per-decision compute and memory cost.
 5. **A cross-mission comparison** showing how orbit local-time and latitude sampling and radar
@@ -111,12 +116,12 @@ mission and compares the missions. Section 8 discusses limitations and the path 
 
 ### Writing notes (delete before submission)
 
-- Keep the radars-run-continuously caveat in §1.1. Reviewers will raise it if you don't.
+- Keep the caveat in §1.1 that these three radars have the power to run almost continuously. Reviewers will raise it if you don't.
 - Name one concrete power-limited target mission in §1.1. Best candidate: INCUS — three small
   satellites, each with a RainCube-heritage Ka-band scanning radar, launch listed for 2027
   [tanelli2023incus]; RainCube itself flew a radar on a 6U CubeSat [peral2019raincube]. INCUS's
   scanning Ka-band radars make the TRMM and FY-3G cases directly relevant (FY-3G's PMR has a Ka
-  channel). Quote a power or duty-cycle
+  channel). Quote a power
   figure only after reading it in the mission paper.
 - If the paper ends up EarthCARE-only (see `14_submission_plan.md`), cut §1.1's three-mission list to
   one sentence pointing to future work, and drop contribution 5.

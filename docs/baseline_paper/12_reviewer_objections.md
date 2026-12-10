@@ -8,7 +8,7 @@ robustness evaluation for EarthCARE and TRMM separately. Each fold trains on the
 weather months, merges the partial February tail into January, and purges adjacent weather steps.
 Preprocessing and thresholds are fitted on training-side data only.
 
-Every held-out month is reported, including base rate, nominal and realized duty, AUC/AP, capture,
+Every held-out month is reported, including base rate, radar minutes used, AUC/AP, capture,
 mass capture and precision; summaries give mean, SD, minimum and maximum. Label geometry, feature
 tiers, geographic strata, rare labels, missingness, bootstrap uncertainty and feature importance
 are repeated per fold. E12 matches months and latitude range. The protocols answer different
@@ -25,25 +25,35 @@ for advisor and conference questions.
 
 ### O1. "This is just dynamic targeting, which JPL has already done and flown."
 
-**Response:** Agreed that onboard targeting, learning-based targeting policies, and flight
-demonstration all exist [breitfeld2025learning, dt2025cognisat6]. This work studies a different
-variant: on/off gating of an active nadir radar under a duty-cycle budget, using a co-located imager
-rather than a lookahead sensor, scored against the radar's own footprint. **Where:** §2.6 table and
-§2.7 gap statement.
+**Response:** The core idea is shared and we say so: onboard targeting, RL policies that manage a
+radar's battery, and a flight demonstration all exist [swope2021smices, breitfeld2025learning,
+dt2025cognisat6]. Four things differ. Our radars are fixed and can only be switched on or off. The
+truth is rain in the radar's own footprint on three real missions' orbits. The battery does not
+charge in eclipse. And the same test is run across missions with different orbits and radars. We use
+JPL's battery values so results can be related to theirs. **Where:** §2.2, §2.6 table, §2.7.
 
 ### O2. "EarthCARE's CPR runs continuously. Why would anyone gate it?"
 
-**Response:** EarthCARE is the geometric testbed, not the target. The budget models future
-power- or data-limited radars, e.g., small-satellite Ka-band radars of RainCube heritage such as
-those planned for INCUS [peral2019raincube, tanelli2023incus]. **Where:** §1.1; Limitation 4.
-Before submission, quote a verified power or duty-cycle figure for one such mission.
+**Response:** EarthCARE is the geometric testbed, not the target. We checked: its battery loses only
+about 11% per eclipse with the radar on, and the radar observed about 96% of our window, so using its real
+limit would leave nothing to decide. The battery models a smaller mission on the same orbit. That
+limit is real elsewhere: RainCube ran its radar one orbit in four, and SMICES plans for 20%
+[raincube_eoportal, swope2021smices]. **Where:** §1.1, §5.3, Limitation 4.
+
+### O2b. "Where does the 11-minute budget come from?"
+
+**Response:** From JPL's published battery values (5% per measurement, 1% back), with charging
+allowed only in sunlight: 58 sunlit minutes ÷ 5 ≈ 11.5 radar minutes per orbit on EarthCARE, 11.7 on
+TRMM and 12.1 on FY-3G. JPL chose those values to give a 20% duty cycle, so it is a scenario and we
+say so. Results at 18 minutes (20% of the whole orbit) and 23 (RainCube's one orbit in four) are
+reported beside it. **Where:** §5.3, Limitation 4.
 
 ### O3. "Satellites don't have the compute to run an RL agent." (advisor's objection)
 
 **Response:** Two costs must be separated. The trained policy costs ~15 to ~5,000 operations per
 decision once a minute (16 to 18,300 parameters, 3 kB to 1 MB on EarthCARE) — negligible even for
 radiation-hardened processors, and onboard neural inference has already flown [giuffrida2022phisat].
-On EarthCARE, cheap thermal-infrared-like inputs keep 90% of the full-feature capture. Timing was
+On EarthCARE, cheap thermal-infrared-like inputs keep 80% of the full-feature capture. Timing was
 measured on a laptop, not on flight-like hardware; the paper states this as an assumption
 (Limitation 11) and lists hardware timing as future work. The real constraint is producing the input
 features; Tier B/C measure how much skill survives without onboard retrievals. Training happens on
@@ -73,10 +83,10 @@ period. **Where:** E2, E12, §10.5, §10.8, Limitations 3 and 7.
 
 ### O7. "Why not just train RL now?"
 
-**Response:** Without a fixed metric, split, and static baseline at the same budget, an RL result
+**Response:** Without a fixed metric, split, and static baseline on the same battery, an RL result
 cannot be interpreted. With lag-1 precipitation autocorrelation of only 0.11 on EarthCARE, a
-sequential policy must earn its gain from budget dynamics or revealed features, which this benchmark
-makes testable. The bar is now fixed: 66.4% capture at 20% duty (AUC 0.893).
+sequential policy must earn its gain from managing the battery or from revealed features, which this
+benchmark makes testable. The bar is now fixed: 48.9% capture on the 11-minute battery (AUC 0.893).
 **Where:** §1.3, §10.7.
 
 ### O8. "The 7 km model can't represent a ~1 km radar footprint."
@@ -88,14 +98,14 @@ than swath truth, which is the comparison the label finding makes. **Where:** §
 ### O9. "Why 1 mm/hr? Why not the median split?"
 
 **Response:** 1 mm/hr is a physically meaningful threshold that keeps the realistic minority class
-the budget problem depends on; the median split and other thresholds are reported as sensitivity.
+the battery problem depends on; the median split and other thresholds are reported as sensitivity.
 **Where:** §5.2, E7.
 
 ### O10. "Is the gain just geography — firing in the tropics?"
 
 **Response:** That is exactly what the geometry-only and latitude-band baselines (P2, P3) measure;
-the imager's value is reported as the margin over them: on EarthCARE, 27.5–28.0% capture at 20% duty
-for geometry vs. 66.4% with the passive features. **Where:** §5.4, Table 4.
+the imager's value is reported as the margin over them: on EarthCARE, 16.3–17.3% capture for
+geometry vs. 48.9% with the passive features on the same battery. **Where:** §5.4, Table 4.
 
 ### O11. "A sun-synchronous orbit only sees two times of day. Doesn't that bias the results?"
 
@@ -139,7 +149,7 @@ which isolates the effect of the orbit. **Where:** §3.7, E12, Limitation 9.
 
 **Response:** The chronological test intentionally measures future-season transfer, not neutral
 all-season skill. LOMO is the primary seasonal robustness analysis: each omitted month is scored
-after training on the other seven. Report every month and budget drift for both missions. A
+after training on the other seven. Report every month for both missions. A
 protocol difference also changes training size, calibration and test composition, so it is not a
 pure seasonal effect or a justified upper bound. Similar rankings do not make one protocol a
 conservative substitute for the other. **Where:** §7, §10, §16.
