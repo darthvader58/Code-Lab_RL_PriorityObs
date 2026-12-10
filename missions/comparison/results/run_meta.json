@@ -21,7 +21,7 @@
       "rows_in_band": 352800
     }
   },
-  "python": "3.12.2",
+  "python": "3.12.15",
   "numpy": "1.26.4",
   "pandas": "2.2.2",
   "sklearn": "1.6.1",

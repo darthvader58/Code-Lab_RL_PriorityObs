@@ -1,5 +1,5 @@
 {
-  "protocol": "seasonal_lomo_v1",
+  "protocol": "seasonal_lomo_v2_battery",
   "smoke": false,
   "dataset_hashes": {
     "earthcare": "9fe09a93c8b0640f73f23d8422f869573ca172c90c242a4536fdd08a3eb82424",
