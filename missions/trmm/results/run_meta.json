@@ -17,12 +17,17 @@
     "e10",
     "e11"
   ],
-  "python": "3.12.2",
+  "python": "3.12.15",
   "numpy": "1.26.4",
   "pandas": "2.2.2",
   "sklearn": "1.6.1",
   "lightgbm": "4.7.0",
   "label": "prectot_radar >= 0.000277778 kg m-2 s-1",
+  "battery_percent_per_radar_minute": {
+    "11": 5.0,
+    "18": 3.2,
+    "23": 2.5
+  },
   "split": {
     "train": [
       "2005-06",
