@@ -11,15 +11,17 @@ import pandas as pd
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from .core import (BUDGETS, SEED, LearnedPolicy, SwitchedPolicy, fit_seasonal_policy,
-                   gate_metrics, seasonal_folds, threshold_for, valid)
+from .battery import BUDGETS as BATTERY, CURVE as COSTS, MAIN, gate, threshold_for, usage
+from .core import (SEED, LearnedPolicy, SwitchedPolicy, fit_seasonal_policy, gate_metrics,
+                   oracle_fires, seasonal_folds, valid)
 from .experiments import label_fn, policies
 
-PROTOCOL = "seasonal_lomo_v1"
-THRESHOLD_SOURCE = "training_months_in_sample_score_quantile"
-CURVE = tuple(np.round(np.linspace(.01, 1, 100), 2))
+PROTOCOL = "seasonal_lomo_v2_battery"
+THRESHOLD_SOURCE = "training_months_strictest_threshold_that_spends_battery"
+BUDGETS = tuple(BATTERY)         # radar minutes per orbit
+CURVE = tuple(COSTS)
 METRICS = ["auc", "average_precision", "capture", "mass_capture", "precision",
-           "nominal_budget", "realized_duty", "base_rate"]
+           "realized_duty", "minutes_per_orbit", "base_rate"]
 
 
 def ranking(y, scores):
@@ -36,21 +38,26 @@ def metadata(mission, fold, train, test, dataset_hash, seed=SEED):
             "buffer_steps": json.dumps(fold.buffer_steps)}
 
 
-def scored_rows(s_train, s_test, y, mass, budgets=BUDGETS, *, oracle=False):
-    """Ranking computed once; every budget records the fixed threshold and realized duty."""
-    rank = ranking(y, s_test)
+def scored_rows(s_train, train, s_test, test, y, mass, budgets=BUDGETS, *, oracle=False,
+                mask=None):
+    """One row per battery budget (radar minutes per orbit). Ranking is computed once.
+
+    The gate always runs over every row of `test`; `mask` then picks the rows to score, so a
+    stratum never gets a battery of its own.
+    """
+    keep = np.ones(len(y), bool) if mask is None else np.asarray(mask, bool)
+    y, mass, s_test = np.asarray(y, bool), np.asarray(mass, float), np.asarray(s_test, float)
+    rank = ranking(y[keep], s_test[keep])
     rows = []
     for budget in budgets:
         if oracle:
-            fire = np.zeros(len(y), bool)
-            fire[np.argsort(-s_test, kind="stable")[:round(budget * len(y))]] = True
-            threshold = np.nan
+            fire, threshold = oracle_fires(y, test, budget), np.nan
         else:
-            threshold = threshold_for(s_train, budget)
-            fire = s_test >= threshold
-        g = gate_metrics(fire, y, mass)
-        rows.append({**g, **rank, "nominal_budget": budget, "realized_duty": g["duty"],
-                     "score_threshold": threshold,
+            threshold = threshold_for(s_train, train, COSTS[budget])
+            fire = gate(s_test, test, threshold, COSTS[budget])
+        g = gate_metrics(fire[keep], y[keep], mass[keep])
+        rows.append({**g, **rank, "budget": budget, "realized_duty": g["duty"],
+                     **(usage(fire, test) if mask is None else {}), "score_threshold": threshold,
                      "threshold_source": "oracle_held_out_truth_reference" if oracle else THRESHOLD_SOURCE})
     return rows
 
@@ -60,11 +67,11 @@ def evaluate_variant(mission, fold, train, test, estimator, lab, mass_col, datas
     meta = metadata(mission, fold, train, test, dataset_hash)
     if not len(test) or not len(train) or len(np.unique(lab(train))) < 2:
         return [{**meta, **tags, "status": "empty_or_single_class_training",
-                 "nominal_budget": d, "base_rate": np.mean(lab(test)) if len(test) else np.nan}
+                 "budget": d, "base_rate": np.mean(lab(test)) if len(test) else np.nan}
                 for d in budgets]
     _, st, se = fit_seasonal_policy(estimator, train, test, lab)
     return [{**meta, **tags, "status": "ok", **r}
-            for r in scored_rows(st, se, lab(test), test[mass_col], budgets)]
+            for r in scored_rows(st, train, se, test, lab(test), test[mass_col], budgets)]
 
 
 def summarize(frame, groups, metrics=METRICS):
@@ -119,7 +126,7 @@ def _weighted_ranking(y, scores, day_index, weights):
     return np.asarray(auc), np.asarray(ap)
 
 
-def bootstrap_month(test, y, mass, cache, n_boot=1000, seed=SEED):
+def bootstrap_month(train, test, y, mass, cache, n_boot=1000, seed=SEED):
     days, di = np.unique(test.g5_day.to_numpy(), return_inverse=True)
     rng = np.random.default_rng(seed)
     weights = rng.multinomial(len(days), np.full(len(days), 1/len(days)), size=n_boot)
@@ -130,17 +137,14 @@ def bootstrap_month(test, y, mass, cache, n_boot=1000, seed=SEED):
     for name, (_, st, se) in cache.items():
         auc, ap = _weighted_ranking(y, se, di, weights)
         metrics = {"auc": auc, "average_precision": ap}
-        for budget in (.13, .20):
-            if name == "P8 oracle":
-                fire = np.zeros(len(y), bool)
-                fire[np.argsort(-se, kind="stable")[:round(budget*len(y))]] = True
-            else:
-                fire = se >= threshold_for(st, budget)
+        for budget, cost in BATTERY.items():
+            fire = (oracle_fires(y, test, budget) if name == "P8 oracle"
+                    else gate(se, test, threshold_for(st, train, cost), cost))
             with np.errstate(divide="ignore", invalid="ignore"):
-                metrics.update({f"capture@{budget:.0%}": sums(fire & y)/den_y,
-                                f"mass_capture@{budget:.0%}": sums(fire*mass)/den_mass,
-                                f"precision@{budget:.0%}": sums(fire & y)/sums(fire),
-                                f"realized_duty@{budget:.0%}": sums(fire)/den_n})
+                metrics.update({f"capture@{budget}min": sums(fire & y)/den_y,
+                                f"mass_capture@{budget}min": sums(fire*mass)/den_mass,
+                                f"precision@{budget}min": sums(fire & y)/sums(fire),
+                                f"realized_duty@{budget}min": sums(fire)/den_n})
         draws[name] = metrics
         for metric, v in metrics.items():
             finite = v[np.isfinite(v)]
@@ -177,13 +181,10 @@ def run_fold(df, mission, fold, dataset_hash, *, include_mlp=True, n_boot=1000,
     cache["P8 oracle"] = (None, None, te[col].to_numpy())
     for name, (_, st, se) in cache.items():
         common = {**meta, "policy": name, "reference_only": name == "P8 oracle"}
-        rows = scored_rows(st, se, lab(te), te[mission.mass_col], CURVE, oracle=name == "P8 oracle")
+        rows = scored_rows(st, tr, se, te, lab(te), te[mission.mass_col], CURVE,
+                           oracle=name == "P8 oracle")
         curves += [{**common, **r} for r in rows]
-        e2 += [{**common, **r, "budget_rule": "fixed"} for r in rows
-               if any(np.isclose(r["nominal_budget"], d) for d in BUDGETS)]
-        base = float(lab(tr).mean())
-        e2 += [{**common, **r, "budget_rule": "training_base_rate"}
-               for r in scored_rows(st, se, lab(te), te[mission.mass_col], (base,), oracle=name == "P8 oracle")]
+        e2 += [{**common, **r} for r in rows if r["budget"] in BUDGETS]
     outputs = {"e2_monthly": pd.DataFrame(e2), "e3_capture_curves": pd.DataFrame(curves)}
 
     log(f"{fold.held_out_month} E4 label geometry")
@@ -198,8 +199,9 @@ def run_fold(df, mission, fold, dataset_hash, *, include_mlp=True, n_boot=1000,
                 geometry += [{**common, "policy": "P6 gradient boosting", "variable": variable,
                               "trained_on": train_on, "scored_on": score_on,
                               "mass_column": score_on, **r}
-                             for r in scored_rows(st, se, label_fn(score_on, mission.threshold)(test),
-                                                  test[score_on], (.20,))]
+                             for r in scored_rows(st, train, se, test,
+                                                  label_fn(score_on, mission.threshold)(test),
+                                                  test[score_on], (MAIN,))]
     outputs["e4_label_geometry"] = pd.DataFrame(geometry)
 
     log(f"{fold.held_out_month} E5 tiers and illumination")
@@ -208,7 +210,7 @@ def run_fold(df, mission, fold, dataset_hash, *, include_mlp=True, n_boot=1000,
         for regime, is_day in (("day", True), ("night", False)):
             if regime == "night" and any(f.startswith("tautot") for f in feats):
                 tiers.append({**meta, "policy": "P6 gradient boosting", "tier": tier, "regime": regime,
-                              "nominal_budget": .20, "status": "not_available_optical_depth_at_night"})
+                              "budget": MAIN, "status": "not_available_optical_depth_at_night"})
                 continue
             tiers += evaluate_variant(mission, fold, tr[tr.is_day == is_day], te[te.is_day == is_day],
                                       LearnedPolicy("lgbm", feats), lab, mission.mass_col, dataset_hash,
@@ -228,7 +230,7 @@ def run_fold(df, mission, fold, dataset_hash, *, include_mlp=True, n_boot=1000,
     for name, mask in strata.items():
         rows += [{**meta, "policy": "P6 gradient boosting", "stratum": name,
                   "n_test": int(mask.sum()), "threshold_scope": "global_training_fold", **r}
-                 for r in scored_rows(st, se[mask], lab(te)[mask], te[mission.mass_col].to_numpy()[mask])]
+                 for r in scored_rows(st, tr, se, te, lab(te), te[mission.mass_col], mask=mask)]
     outputs["e6_strata"] = pd.DataFrame(rows)
 
     log(f"{fold.held_out_month} E7 label sensitivity")
@@ -242,7 +244,7 @@ def run_fold(df, mission, fold, dataset_hash, *, include_mlp=True, n_boot=1000,
         base = float(label(train).mean())
         for kind, pname in (("lr", "P5 logistic regression"), ("lgbm", "P6 gradient boosting")):
             labels += evaluate_variant(mission, fold, train, test, LearnedPolicy(kind,mission.tiers["A"]),
-                                       label, target, dataset_hash, (*BUDGETS, base),
+                                       label, target, dataset_hash, BUDGETS,
                                        policy=pname, label=name, label_column=target,
                                        label_threshold=threshold, training_base_rate=base,
                                        label_threshold_source="training_median" if strict else "prespecified_physical_threshold")
@@ -250,7 +252,7 @@ def run_fold(df, mission, fold, dataset_hash, *, include_mlp=True, n_boot=1000,
     outputs["e8_missing_data"] = pd.DataFrame(missing_rows(df, mission, fold, dataset_hash))
 
     log(f"{fold.held_out_month} E10 {n_boot} within-month day bootstraps")
-    boot, paired = bootstrap_month(te, lab(te), te[mission.mass_col].to_numpy(), cache, n_boot=n_boot)
+    boot, paired = bootstrap_month(tr, te, lab(te), te[mission.mass_col].to_numpy(), cache, n_boot=n_boot)
     outputs["e10_bootstrap"] = pd.DataFrame([{**meta, **r} for r in boot])
     outputs["e10_bootstrap_paired"] = pd.DataFrame([{**meta, **r} for r in paired])
 
@@ -286,12 +288,12 @@ def aggregate(out):
         frame = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
         frame.to_csv(out/table,index=False)
     e2 = pd.read_csv(out/"e2_monthly.csv")
-    summarize(e2[e2.budget_rule == "fixed"], ["mission","policy","nominal_budget"]).to_csv(
+    summarize(e2, ["mission","policy","budget"]).to_csv(
         out/"e2_summary.csv",index=False)
     configs = {
         "e4_label_geometry": (["mission","policy","variable","trained_on","scored_on"], METRICS),
-        "e5_tiers": (["mission","policy","tier","regime","nominal_budget"], METRICS),
-        "e6_strata": (["mission","policy","stratum","nominal_budget"], METRICS),
+        "e5_tiers": (["mission","policy","tier","regime","budget"], METRICS),
+        "e6_strata": (["mission","policy","stratum","budget"], METRICS),
         "e7_label_sensitivity": (["mission","policy","label"], METRICS),
         "e10_bootstrap": (["mission","policy","metric"], ["mean","ci_low","ci_high"]),
         "e11_permutation_importance": (["mission","policy","feature"], ["auc_drop_mean"]),
@@ -300,6 +302,5 @@ def aggregate(out):
     for name,(groups,metrics) in configs.items():
         frame = pd.read_csv(out/f"{name}.csv")
         if name == "e7_label_sensitivity":
-            # Avoid averaging across different budgets within a month.
-            frame = frame[np.isclose(frame.nominal_budget,.20)]
+            frame = frame[frame.budget == MAIN]
         summarize(frame,groups,metrics).to_csv(out/f"{name}_summary.csv",index=False)

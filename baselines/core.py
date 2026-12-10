@@ -1,8 +1,8 @@
-"""Data loading, splits, policies, the budget threshold rule, and metrics.
+"""Data loading, splits, policies and metrics.
 
 Definitions follow docs/baseline_paper/05_baselines.md: a policy produces a score per decision; the
-gate fires on scores at or above the (1 - d) quantile of the *validation* scores (§5.4), and that
-threshold is applied unchanged to the test block.
+gate turns the radar on at scores at or above a threshold *while the battery has charge*
+(battery.py). The threshold is set on validation scores and applied unchanged to the test block.
 """
 from dataclasses import dataclass
 
@@ -17,8 +17,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from lightgbm import LGBMClassifier
 
+from .battery import BUDGETS, CURVE, add_battery_columns, gate, radar_on, threshold_for, usage
+
 G5NR_T0 = pd.Timestamp("2005-05-15 21:30")     # G5NR inst30mn axis, step 0
-BUDGETS = (0.05, 0.10, 0.13, 0.20, 0.30, 0.50)
 SEED = 0
 
 
@@ -33,7 +34,8 @@ def load(path, mission):
     sh = 2 * np.pi * df["solar_hour"] / 24
     df["sin_sh"], df["cos_sh"] = np.sin(sh), np.cos(sh)
     df["is_day"] = (df["solar_hour"] >= 6) & (df["solar_hour"] < 18)
-    return df.sort_values("decision").reset_index(drop=True)
+    df = df.sort_values("decision").reset_index(drop=True)
+    return add_battery_columns(df, mission.altitude_km)
 
 
 def valid(df, col):
@@ -109,8 +111,8 @@ def seasonal_folds(df):
 def fit_seasonal_policy(policy, train, test, label):
     """Fit the entire pipeline only on seven training months; calibrate on training scores.
 
-    In-sample score quantiles deliberately reproduce E2. They need no held-out labels, but
-    can give imperfect deployed budgets; callers must report realized held-out duty.
+    The threshold set from these in-sample scores needs no held-out labels but may be a little off
+    in a new month; the battery is enforced there regardless.
     """
     if len(train.index.intersection(test.index)):
         raise ValueError("training and held-out rows overlap")
@@ -191,7 +193,7 @@ class LatitudeBandPolicy:
 
     def score(self, X):
         s = np.array([self.rate.get(b, self.fallback_rate) for b in self._band(X)])
-        return s + 1e-9 * self.rng.random(len(s))      # break ties so the budget is met exactly
+        return s + 1e-9 * self.rng.random(len(s))      # break ties
 
 
 class SingleFeaturePolicy:
@@ -238,15 +240,10 @@ class SwitchedPolicy:
         return s
 
 
-# ---- budget rule and metrics -----------------------------------------------------------------
-
-def threshold_for(scores_val, d):
-    """Score threshold that fires on a fraction d of validation decisions."""
-    return np.quantile(scores_val, 1 - d)
-
+# ---- metrics ---------------------------------------------------------------------------------
 
 def gate_metrics(fire, y, r, scores=None):
-    """capture@d, mass-capture@d, precision@d, lift@d, realized duty, (AUC, AP)."""
+    """Capture, mass-capture, precision, lift and duty of a firing pattern (and AUC, AP)."""
     fire, y = np.asarray(fire, bool), np.asarray(y, bool)
     r = np.clip(np.nan_to_num(np.asarray(r, float)), 0, None)
     out = {"duty": fire.mean() if len(y) else np.nan,
@@ -261,28 +258,35 @@ def gate_metrics(fire, y, r, scores=None):
     return out
 
 
-def evaluate(policy, train, val, test, label, mass_col, budgets=BUDGETS):
+def fires(s_cal, cal, s_test, test, minutes):
+    """Run the battery gate: threshold from calibration rows, radar on/off for the test rows."""
+    cost = CURVE[minutes]
+    return gate(s_test, test, threshold_for(s_cal, cal, cost), cost)
+
+
+def oracle_fires(y, test, minutes):
+    """P8: knows the rain. Firing on every rainy minute the battery allows catches the most rainy
+    minutes possible: all are worth the same and waiting can only waste charge at the cap."""
+    return radar_on(y, test["sun_before"].to_numpy(), CURVE[minutes])
+
+
+def evaluate(policy, train, val, test, label, mass_col, budgets=tuple(BUDGETS)):
     """Fit on train, set each budget's threshold on val, score test; mass-capture is weighted by
-    `mass_col`. Returns (rows, test scores)."""
+    `mass_col`. Budgets are radar minutes per orbit (battery.py). Returns (rows, test scores)."""
     policy.fit(train, label(train))
     s_val, s_test = policy.score(val), policy.score(test)
     y, r = label(test), test[mass_col].to_numpy()
     rows = []
-    for d in budgets:
-        th = threshold_for(s_val, d)
-        rows.append({"d": d, **gate_metrics(s_test >= th, y, r, s_test)})
+    for b in budgets:
+        fire = fires(s_val, val, s_test, test, b)
+        rows.append({"budget": b, **gate_metrics(fire, y, r, s_test), **usage(fire, test)})
     return rows, s_test
 
 
-def oracle_rows(test, label, rank_col, mass_col, budgets=BUDGETS):
-    """P8: fires on the highest true label rates (`rank_col`) first, so positives come before
-    negatives; mass-capture is weighted by `mass_col`."""
-    y, r = label(test), np.nan_to_num(test[rank_col].to_numpy())
-    w = test[mass_col].to_numpy()
-    order = np.argsort(-r, kind="stable")
+def oracle_rows(test, label, mass_col, budgets=tuple(BUDGETS)):
+    y, r = label(test), test[mass_col].to_numpy()
     rows = []
-    for d in budgets:
-        fire = np.zeros(len(r), bool)
-        fire[order[:int(round(d * len(r)))]] = True
-        rows.append({"d": d, **gate_metrics(fire, y, w, r)})
+    for b in budgets:
+        fire = oracle_fires(y, test, b)
+        rows.append({"budget": b, **gate_metrics(fire, y, r, y.astype(float)), **usage(fire, test)})
     return rows

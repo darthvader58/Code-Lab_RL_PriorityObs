@@ -5,17 +5,18 @@
 Reads the EarthCARE and TRMM datasets and writes the E12 tables (CSV) and run_meta.json to
 missions/comparison/results/ and Fig. 7 to docs/baseline_paper/figures/comparison/. Every comparison
 is restricted to the latitudes both missions sample (|lat| below TRMM's highest latitude), for
-training as well as testing, so the orbit is compared and not the climate zone.
+training as well as testing, so the orbit is compared and not the climate zone. The battery clock
+stops outside that band too, so each radar spends only the sunlight of its own in-band minutes.
 
 - e12_comparison: each mission's own policy side by side (base rate, swath-label inflation, AUC,
-  capture@d, Tier B retention).
+  capture on the 11-minute battery, Tier B retention).
 - e12_transfer: train on one mission, test on the other with the features both have. Two label
   settings: "nadir" uses prectot_nadir >= 1 mm/hr on both sides, so only the sampling differs;
   "own radar" trains on the source mission's label and scores the target's (a deployed gate).
-  Thresholds come from the target's unlabeled validation scores (a duty budget needs no labels).
+  Thresholds come from the target's unlabeled validation scores (the battery rule needs no labels).
 - e12_local_time: TRMM's own policy by local solar hour, and inside vs outside EarthCARE's two
-  sampling windows (±1 h of 01:56 and 13:56), each with its own budget threshold; EarthCARE's own
-  policy for comparison.
+  sampling windows (±1 h of 01:56 and 13:56); the gate runs over whole orbits on one battery and the
+  result is then split by hour. EarthCARE's own policy for comparison.
 - e12_diurnal: TRMM's rain occurrence and amount by local hour, and the share of daily rain that
   falls outside EarthCARE's windows (TRMM samples every hour almost equally).
 """
@@ -34,7 +35,9 @@ import pandas as pd
 import sklearn
 import lightgbm
 
-from .core import BUDGETS, SEED, LearnedPolicy, blocked_split, gate_metrics, load, threshold_for, valid
+from .battery import BUDGETS, CURVE as COSTS, MAIN, reset_sun
+from .core import (SEED, LearnedPolicy, blocked_split, fires, gate_metrics, load, oracle_fires,
+                   valid)
 from .experiments import label_fn
 from .missions import EARTHCARE, GEOMETRY, MM_PER_HR, ROOT, TRMM
 from .paper_figures import GRID, INK, INK2, REF, SLOTS, pct
@@ -43,8 +46,8 @@ OUT = ROOT / "missions" / "comparison" / "results"
 FIG = ROOT / "docs" / "baseline_paper" / "figures" / "comparison"
 EC_NODES = (1 + 56 / 60, 13 + 56 / 60)     # EarthCARE's local times at the nodes (Limitation 8)
 EC_HALF_WIDTH = 1.0                         # holds every EarthCARE minute in the shared band
-D_MAIN = 0.20
-CURVE = tuple(np.round(np.linspace(0.01, 1, 100), 2))
+AT = f"@{MAIN}min"
+CURVE = tuple(COSTS)
 # the cloud proxies both imagers give (EarthCARE's Tier A without its forward view) + geometry
 SHARED = {"shared cloud + geometry": TRMM.tiers["A"], "geometry only (C)": GEOMETRY}
 MISSIONS = {"EarthCARE": EARTHCARE, "TRMM": TRMM}
@@ -63,14 +66,10 @@ def blocks(df, mission, cols):
     return {p: df[ok & (part == p)] for p in ("train", "val", "test")}
 
 
-def score_rows(s_val, s_test, y, mass, budgets=BUDGETS):
-    return [{"d": d, **gate_metrics(s_test >= threshold_for(s_val, d), y, mass, s_test)}
-            for d in budgets]
-
-
-def oracle_capture(y, d):
-    """Best possible capture@d: every firing on a positive."""
-    return min(1.0, d / max(np.mean(y), 1e-12))
+def score_rows(pol, b, y, mass, budgets=tuple(BUDGETS)):
+    s_val, s_test = pol.score(b["val"]), pol.score(b["test"])
+    return [{"budget": k, **gate_metrics(fires(s_val, b["val"], s_test, b["test"], k), y, mass, s_test)}
+            for k in budgets]
 
 
 # ---- 1. side-by-side comparison --------------------------------------------------------------
@@ -87,23 +86,24 @@ def e12_comparison(data):
                                   ("P6 gradient boosting", "lgbm", "A"),
                                   ("P6 gradient boosting, Tier B", "lgbm", "B")):
             pol = LearnedPolicy(kind, m.tiers[tier]).fit(b["train"], lab(b["train"]))
-            s_val, s_test = pol.score(b["val"]), pol.score(b["test"])
-            res = {r["d"]: r for r in score_rows(s_val, s_test, y, b["test"][m.mass_col], CURVE)}
-            cap[pname] = res[D_MAIN]["capture"]
+            res = {r["budget"]: r for r in score_rows(pol, b, y, b["test"][m.mass_col], CURVE)}
+            cap[pname] = res[MAIN]["capture"]
             if tier == "A":
-                curves += [{"mission": name, "policy": pname, "d": d, "capture": r["capture"],
-                            "oracle": oracle_capture(y, d)} for d, r in res.items()]
-                r20, r13 = res[D_MAIN], res[0.13]
+                best = {k: oracle_fires(y, b["test"], k) for k in CURVE}
+                curves += [{"mission": name, "policy": pname, "budget": k, "duty": r["duty"],
+                            "capture": r["capture"], "oracle_duty": best[k].mean(),
+                            "oracle": best[k][y].mean()} for k, r in res.items()]
+                main = res[MAIN]
                 rows.append({"mission": name, "policy": pname, "n_test": len(y),
                              "base_rate": y.mean(), "swath_rate": swath,
-                             "swath_inflation": swath / y.mean(), "auc": r20["auc"],
-                             "ap": r20["ap"], "capture@13%": r13["capture"],
-                             "capture@20%": r20["capture"],
-                             "oracle_capture@20%": oracle_capture(y, D_MAIN),
-                             "mass_capture@20%": r20["mass_capture"]})
+                             "swath_inflation": swath / y.mean(), "auc": main["auc"],
+                             "ap": main["ap"], "duty": main["duty"],
+                             **{f"capture@{k}min": res[k]["capture"] for k in BUDGETS},
+                             f"oracle_capture{AT}": best[MAIN][y].mean(),
+                             f"mass_capture{AT}": main["mass_capture"]})
         for r in rows:
             if r["mission"] == name:
-                r["tier_b_retention@20%"] = (cap["P6 gradient boosting, Tier B"]
+                r[f"tier_b_retention{AT}"] = (cap["P6 gradient boosting, Tier B"]
                                              / cap["P6 gradient boosting"])
     return pd.DataFrame(rows), pd.DataFrame(curves)
 
@@ -122,56 +122,51 @@ def e12_transfer(data):
                     lab_src = label_fn(col[src], MM_PER_HR)
                     pol = LearnedPolicy(kind, feats).fit(b[src]["train"], lab_src(b[src]["train"]))
                     for dst, (m_dst, _) in data.items():
-                        te, va = b[dst]["test"], b[dst]["val"]
+                        te = b[dst]["test"]
                         y = label_fn(col[dst], MM_PER_HR)(te)
-                        res = {r["d"]: r for r in score_rows(pol.score(va), pol.score(te), y,
-                                                             te[col[dst]], (0.13, D_MAIN))}
+                        r = score_rows(pol, b[dst], y, te[col[dst]], (MAIN,))[0]
                         rows.append({"label": setting, "features": feats_name,
                                      "model": "P5 logistic regression" if kind == "lr"
                                      else "P6 gradient boosting",
                                      "trained_on": src, "tested_on": dst,
                                      "train_label": col[src], "test_label": col[dst],
-                                     "auc": res[D_MAIN]["auc"],
-                                     "capture@13%": res[0.13]["capture"],
-                                     "capture@20%": res[D_MAIN]["capture"]})
+                                     "auc": r["auc"], f"capture{AT}": r["capture"]})
     t = pd.DataFrame(rows)
     key = ["label", "features", "model", "tested_on"]
     own = t[t.trained_on == t.tested_on].set_index(key)
     ref = own.loc[pd.MultiIndex.from_frame(t[key])]
-    t["own_capture@20%"] = ref["capture@20%"].to_numpy()
+    t[f"own_capture{AT}"] = ref[f"capture{AT}"].to_numpy()
     t["own_auc"] = ref["auc"].to_numpy()
-    t["capture_loss_points@20%"] = 100 * (t["own_capture@20%"] - t["capture@20%"])
-    t["relative_capture@20%"] = t["capture@20%"] / t["own_capture@20%"]
+    t[f"capture_loss_points{AT}"] = 100 * (t[f"own_capture{AT}"] - t[f"capture{AT}"])
+    t[f"relative_capture{AT}"] = t[f"capture{AT}"] / t[f"own_capture{AT}"]
     return t
 
 
 # ---- 3. local time ---------------------------------------------------------------------------
 
 def _by_group(pol, b, groups, lab, mass_col, label_name, model):
-    """AUC and capture@20% within each local-time group, each with its own val threshold."""
+    """AUC and capture within each local-time group, from one battery run over whole orbits."""
     rows = []
     s_val, s_test = pol.score(b["val"]), pol.score(b["test"])
-    for gname, g_val, g_test in groups:
+    on = fires(s_val, b["val"], s_test, b["test"], MAIN)
+    for gname, g_test in groups:
         y = lab(b["test"])[g_test]
         if y.sum() == 0 or y.all():
             continue
-        r = score_rows(s_val[g_val], s_test[g_test], y, b["test"][mass_col].to_numpy()[g_test],
-                       (D_MAIN,))[0]
+        r = gate_metrics(on[g_test], y, b["test"][mass_col].to_numpy()[g_test], s_test[g_test])
         rows.append({"label": label_name, "model": model, "group": gname, "n_test": len(y),
-                     "base_rate": y.mean(), "auc": r["auc"], "capture@20%": r["capture"],
-                     "oracle_capture@20%": oracle_capture(y, D_MAIN),
-                     "lift@20%": r["capture"] / D_MAIN})
+                     "base_rate": y.mean(), "auc": r["auc"], "duty": r["duty"],
+                     f"capture{AT}": r["capture"], f"lift{AT}": r["lift"]})
     return rows
 
 
-def window_gap(s_val, s_test, wv, wt, y, day, n_boot=1000, seed=SEED):
-    """capture@20% inside minus outside EarthCARE's windows, each with its own val threshold, and a
+def window_gap(on, wt, y, day, n_boot=1000, seed=SEED):
+    """Capture inside minus outside EarthCARE's windows, from one battery run `on`, and a
     95% interval from resampling test days (decisions on one day share weather)."""
     days, di = np.unique(day, return_inverse=True)
     parts = []
-    for g_val, g_test in ((wv, wt), (~wv, ~wt)):
-        fire = s_test[g_test] >= threshold_for(s_val[g_val], D_MAIN)
-        yy = y[g_test]
+    for g_test in (wt, ~wt):
+        fire, yy = on[g_test], y[g_test]
         parts.append((np.bincount(di[g_test], weights=yy, minlength=len(days)),
                       np.bincount(di[g_test], weights=yy & fire, minlength=len(days))))
     w = np.random.default_rng(seed).multinomial(len(days), np.full(len(days), 1 / len(days)),
@@ -191,26 +186,26 @@ def e12_local_time(data):
                                   ("nadir", "prectot_nadir", "prectot_nadir")):
         b = blocks(df, m, [col])
         lab = label_fn(col, MM_PER_HR)
-        hv, ht = b["val"]["solar_hour"].to_numpy(), b["test"]["solar_hour"].to_numpy()
-        wv, wt = in_ec_window(hv), in_ec_window(ht)
-        groups = [("EarthCARE windows", wv, wt), ("other hours", ~wv, ~wt),
-                  ("all hours", np.ones_like(wv), np.ones_like(wt))]
-        groups += [(f"hour {h:02d}", np.floor(hv) == h, np.floor(ht) == h) for h in range(24)]
+        ht = b["test"]["solar_hour"].to_numpy()
+        wt = in_ec_window(ht)
+        groups = [("EarthCARE windows", wt), ("other hours", ~wt), ("all hours", np.ones_like(wt))]
+        groups += [(f"hour {h:02d}", np.floor(ht) == h) for h in range(24)]
         for model, kind in (("P5 logistic regression", "lr"), ("P6 gradient boosting", "lgbm")):
             pol = LearnedPolicy(kind, m.tiers["A"]).fit(b["train"], lab(b["train"]))
             rows += [{"mission": "TRMM", **r}
                      for r in _by_group(pol, b, groups, lab, mass, label_name, model)]
             gaps.append({"label": label_name, "model": model,
-                         **window_gap(pol.score(b["val"]), pol.score(b["test"]), wv, wt,
-                                      lab(b["test"]), b["test"]["g5_day"].to_numpy())})
+                         **window_gap(fires(pol.score(b["val"]), b["val"], pol.score(b["test"]),
+                                            b["test"], MAIN),
+                                      wt, lab(b["test"]), b["test"]["g5_day"].to_numpy())})
     m, df = data["EarthCARE"]
     b = blocks(df, m, [m.label_col])
     lab = label_fn(m.label_col, m.threshold)
     for model, kind in (("P5 logistic regression", "lr"), ("P6 gradient boosting", "lgbm")):
         pol = LearnedPolicy(kind, m.tiers["A"]).fit(b["train"], lab(b["train"]))
-        ones_v, ones_t = np.ones(len(b["val"]), bool), np.ones(len(b["test"]), bool)
+        everything = np.ones(len(b["test"]), bool)
         rows += [{"mission": "EarthCARE", **r} for r in _by_group(
-            pol, b, [("EarthCARE windows", ones_v, ones_t)], lab, m.mass_col, "nadir", model)]
+            pol, b, [("EarthCARE windows", everything)], lab, m.mass_col, "nadir", model)]
     return pd.DataFrame(rows), pd.DataFrame(gaps)
 
 
@@ -255,12 +250,15 @@ def fig7(curves, local, hourly, path):
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.4))
     ax = axes[0]
     for name, g in curves[curves.policy == "P6 gradient boosting"].groupby("mission", sort=False):
-        ax.plot(g["d"], g["capture"], color=COLOR[name], lw=2, label=f"{name} gradient boosting")
-        ax.plot(g["d"], g["oracle"], "--", color=COLOR[name], lw=1.1, label=f"{name} oracle")
+        ax.plot(g["duty"], g["capture"], color=COLOR[name], lw=2, label=f"{name} gradient boosting")
+        ax.plot(g["oracle_duty"], g["oracle"], "--", color=COLOR[name], lw=1.1, label=f"{name} oracle")
     ax.plot([0, 1], [0, 1], ":", color=REF, lw=1.2, label="random")
-    ax.axvline(D_MAIN, color=INK2, lw=0.8, ls=":")
-    ax.set(xlabel="duty cycle d", ylabel="capture@d (own radar label)", xlim=(0, 1), ylim=(0, 1.01),
-           title="a  Capture by duty cycle, |lat| < 35°")
+    for name, g in curves[(curves.policy == "P6 gradient boosting")
+                          & (curves.budget == MAIN)].groupby("mission", sort=False):
+        ax.plot(g["duty"], g["capture"], "o", ms=7, color=COLOR[name], mec="white", mew=1.5)
+    ax.set(xlabel="share of minutes the radar is on (dot: 11-minute battery)",
+           ylabel="capture (own radar label)", xlim=(0, 1), ylim=(0, 1.01),
+           title="a  Capture by battery budget, |lat| < 35°")
     pct(ax), pct(ax, "x")
     ax.legend(fontsize=7.5, loc="lower right")
 
@@ -331,7 +329,7 @@ def main(argv=None):
 
     full = {n: load(m.data_path, m) for n, m in MISSIONS.items()}
     lat_max = float(full["TRMM"]["lat"].abs().max())
-    data = {n: (m, full[n][full[n]["lat"].abs() <= lat_max].reset_index(drop=True))
+    data = {n: (m, reset_sun(full[n][full[n]["lat"].abs() <= lat_max].reset_index(drop=True)))
             for n, m in MISSIONS.items()}
     for n, (m, d) in data.items():
         log(f"{n}: {len(d):,} of {len(full[n]):,} decisions with |lat| <= {lat_max:.2f}")

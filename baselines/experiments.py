@@ -11,11 +11,12 @@ import pandas as pd
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from .core import (BUDGETS, SEED, LatitudeBandPolicy, LearnedPolicy, RandomPolicy,
-                   SingleFeaturePolicy, SwitchedPolicy, blocked_split, evaluate, gate_metrics,
-                   oracle_rows, random_split, seasonal_folds, threshold_for, valid)
+from .battery import BUDGETS, CURVE, MAIN
+from .core import (SEED, LatitudeBandPolicy, LearnedPolicy, RandomPolicy, SingleFeaturePolicy,
+                   SwitchedPolicy, blocked_split, evaluate, fires, gate_metrics, oracle_rows,
+                   random_split, seasonal_folds, valid)
 
-D_MAIN = 0.20          # budget used for single-number comparisons (07_experiments.md E4-E6)
+AT = f"@{MAIN}min"      # suffix for single-number comparisons at the main battery budget
 
 
 def label_fn(col, thr, strict=False):
@@ -53,9 +54,11 @@ def e1_split(df, mission):
     rows = []
     for name, part in (("random 30%", random_split(d)), ("time-blocked", blocked_split(d, mission))):
         tr, va, te = d[part == "train"], d[part == "val"], d[part == "test"]
-        res, _ = evaluate(LearnedPolicy("lr", mission.tiers["A"]), tr, va, te, lab,
-                          mission.mass_col, (0.13,))
-        rows.append({"split": name, "n_train": len(tr), "n_test": len(te), **res[0]})
+        s = LearnedPolicy("lr", mission.tiers["A"]).fit(tr, lab(tr)).score(te)
+        # ranking only: a random 30% of minutes is not an orbit, so a battery means nothing on it
+        rows.append({"split": name, "n_train": len(tr), "n_test": len(te),
+                     "base_rate": lab(te).mean(), "auc": roc_auc_score(lab(te), s),
+                     "ap": average_precision_score(lab(te), s)})
     return pd.DataFrame(rows)
 
 
@@ -74,18 +77,16 @@ def e2_lomo(df, mission, include_mlp=False):
             tr, te = fold.frames(df, [col])
             pol = LearnedPolicy(proto.kind, proto.features).fit(tr, lab(tr))
             s_tr, s_te = pol.score(tr), pol.score(te)
-            base = lab(tr).mean()
-            row = {"policy": policy, "held_out": m, "n_test": len(te)}
-            for name, dd in (("13%", 0.13), ("base_rate", base)):
-                g = gate_metrics(s_te >= threshold_for(s_tr, dd), lab(te), te[col], s_te)
-                row.update({"auc": g["auc"], "ap": g["ap"], f"capture@{name}": g["capture"]})
+            g = gate_metrics(fires(s_tr, tr, s_te, te, MAIN), lab(te), te[col], s_te)
+            row = {"policy": policy, "held_out": m, "n_test": len(te), "auc": g["auc"],
+                   "ap": g["ap"], f"capture{AT}": g["capture"], "duty": g["duty"]}
             rows.append(row)
     return pd.DataFrame(rows)
 
 
 # ---- E3: capture curves ----------------------------------------------------------------------
 
-def e3_capture(df, mission, include_mlp=False, curve=np.round(np.linspace(0.01, 1, 100), 2)):
+def e3_capture(df, mission, include_mlp=False, curve=tuple(CURVE)):
     col = mission.label_col
     lab = label_fn(col, mission.threshold)
     tr, va, te = _blocks(df, mission, [col])
@@ -94,14 +95,17 @@ def e3_capture(df, mission, include_mlp=False, curve=np.round(np.linspace(0.01, 
         rows, s = evaluate(pol, tr, va, te, lab, mission.mass_col, tuple(curve))
         scores[name] = (pol, s)
         curves += [{"policy": name, **r} for r in rows]
-    for name, rows in (("P8 oracle", oracle_rows(te, lab, col, mission.mass_col, tuple(curve))),):
+    for name, rows in (("P8 oracle", oracle_rows(te, lab, mission.mass_col, tuple(curve))),):
         curves += [{"policy": name, **r} for r in rows]
     curves = pd.DataFrame(curves)
     for name, g in curves.groupby("policy", sort=False):
         row = {"policy": name, "auc": g["auc"].iloc[0], "ap": g["ap"].iloc[0]}
-        for d in BUDGETS:
-            row[f"capture@{int(d * 100)}%"] = g.loc[np.isclose(g["d"], d), "capture"].iloc[0]
-        row["mass_capture@20%"] = g.loc[np.isclose(g["d"], 0.20), "mass_capture"].iloc[0]
+        for b in BUDGETS:
+            row[f"capture@{b}min"] = g.loc[g["budget"] == b, "capture"].iloc[0]
+        main = g[g["budget"] == MAIN].iloc[0]
+        row.update({f"mass_capture{AT}": main["mass_capture"], f"precision{AT}": main["precision"],
+                    "minutes_per_orbit": main["minutes_per_orbit"],
+                    "minutes_p95": main["minutes_p95"], "minutes_max": main["minutes_max"]})
         table.append(row)
     return pd.DataFrame(table), curves, (tr, va, te, scores)
 
@@ -118,13 +122,13 @@ def e4_label_geometry(df, mission, kind="lgbm"):
         for train_on in cols:
             pol = LearnedPolicy(kind, mission.tiers["A"])
             pol.fit(tr, label_fn(train_on, mission.threshold)(tr))
-            th = threshold_for(pol.score(va), D_MAIN)
             s = pol.score(te)
+            fire = fires(pol.score(va), va, s, te, MAIN)
             for score_on in cols:
-                g = gate_metrics(s >= th, label_fn(score_on, mission.threshold)(te), te[score_on], s)
+                g = gate_metrics(fire, label_fn(score_on, mission.threshold)(te), te[score_on], s)
                 rows.append({"variable": variable, "trained_on": train_on, "scored_on": score_on,
-                             "auc": g["auc"], "capture@20%": g["capture"],
-                             "precision@20%": g["precision"], "base_rate": g["base_rate"]})
+                             "auc": g["auc"], f"capture{AT}": g["capture"],
+                             f"precision{AT}": g["precision"], "base_rate": g["base_rate"]})
         footprint_col, swath_col = cols[:2]
         rates.update({c: float((te[c] >= mission.threshold).mean()) for c in cols})
         swath_pos = te[swath_col] >= mission.threshold
@@ -135,7 +139,9 @@ def e4_label_geometry(df, mission, kind="lgbm"):
 
 # ---- E5: feature tiers x day/night -----------------------------------------------------------
 
-def e5_tiers(df, mission, kind="lgbm", curve=np.round(np.linspace(0.01, 1, 100), 2)):
+def e5_tiers(df, mission, kind="lgbm", curve=tuple(CURVE)):
+    """The day and night columns run a radar used only in that half of the orbit; the battery still
+    charges in sunlight between its turns, so each half can spend the whole orbit's charge."""
     col = mission.label_col
     lab = label_fn(col, mission.threshold)
     tr, va, te = _blocks(df, mission, [col])
@@ -144,22 +150,24 @@ def e5_tiers(df, mission, kind="lgbm", curve=np.round(np.linspace(0.01, 1, 100),
         row = {"tier": tier}
         for regime, sel in (("day", True), ("night", False)):
             if regime == "night" and any(f.startswith("tautot") for f in feats):
-                row[f"{regime}_capture@20%"] = np.nan          # tautot is daylight-only
+                row[f"{regime}_capture{AT}"] = np.nan          # tautot is daylight-only
                 continue
             m = lambda f: f[f["is_day"] == sel]
             res, _ = evaluate(LearnedPolicy(kind, feats), m(tr), m(va), m(te), lab,
-                              mission.mass_col, tuple(curve) if regime == "night" else (D_MAIN,))
-            row[f"{regime}_capture@20%"] = [r for r in res if np.isclose(r["d"], D_MAIN)][0]["capture"]
+                              mission.mass_col, tuple(curve) if regime == "night" else (MAIN,))
+            main = [r for r in res if r["budget"] == MAIN][0]
+            row[f"{regime}_capture{AT}"] = main["capture"]
+            row[f"{regime}_duty"] = main["duty"]
             if regime == "night":
                 night_curves += [{"tier": tier, **r} for r in res]
         night_feats = [f for f in feats if not f.startswith("tautot")]
         sw = SwitchedPolicy(LearnedPolicy(kind, feats), LearnedPolicy(kind, night_feats))
-        res, _ = evaluate(sw, tr, va, te, lab, mission.mass_col, (D_MAIN,))
-        row["switched_capture@20%"] = res[0]["capture"]
+        res, _ = evaluate(sw, tr, va, te, lab, mission.mass_col, (MAIN,))
+        row[f"switched_capture{AT}"] = res[0]["capture"]
         rows.append(row)
     out = pd.DataFrame(rows)
-    out["retention_vs_A"] = out["switched_capture@20%"] / out.loc[out.tier == "A",
-                                                                  "switched_capture@20%"].iloc[0]
+    out["retention_vs_A"] = (out[f"switched_capture{AT}"]
+                             / out.loc[out.tier == "A", f"switched_capture{AT}"].iloc[0])
     return out, pd.DataFrame(night_curves)
 
 
@@ -170,8 +178,8 @@ def e6_strata(df, mission, kind="lgbm"):
     lab = label_fn(col, mission.threshold)
     tr, va, te = _blocks(df, mission, [col])
     pol = LearnedPolicy(kind, mission.tiers["A"]).fit(tr, lab(tr))
-    th = threshold_for(pol.score(va), D_MAIN)                  # global threshold, not re-tuned
     s = pol.score(te)
+    fire = fires(pol.score(va), va, s, te, MAIN)   # the whole orbit's battery, then split by place
     alat = te["lat"].abs()
     strata = {name: (alat >= lo) & (alat < hi) for name, lo, hi in mission.lat_strata}
     strata.update({
@@ -182,9 +190,9 @@ def e6_strata(df, mission, kind="lgbm"):
     rows = []
     for name, m in strata.items():
         m = m.to_numpy()
-        g = gate_metrics(s[m] >= th, lab(te)[m], te[col].to_numpy()[m], s[m])
+        g = gate_metrics(fire[m], lab(te)[m], te[col].to_numpy()[m], s[m])
         rows.append({"stratum": name, "n": int(m.sum()), "base_rate": g["base_rate"],
-                     "auc": g["auc"], "duty": g["duty"], "capture@20%": g["capture"]})
+                     "auc": g["auc"], "duty": g["duty"], f"capture{AT}": g["capture"]})
     return pd.DataFrame(rows)
 
 
@@ -201,12 +209,11 @@ def e7_labels(df, mission):
     for c, t, strict, name in variants:
         lab = label_fn(c, t, strict)
         tr, va, te = _blocks(df, mission, [c])
-        base = lab(tr).mean()
         for kind in ("lr", "lgbm"):
-            res, _ = evaluate(LearnedPolicy(kind, mission.tiers["A"]), tr, va, te, lab, c, (base,))
+            res, _ = evaluate(LearnedPolicy(kind, mission.tiers["A"]), tr, va, te, lab, c, (MAIN,))
             rows.append({"label": name, "model": kind, "threshold_kg_m2_s": t,
                          "base_rate_test": res[0]["base_rate"], "auc": res[0]["auc"],
-                         "ap": res[0]["ap"], "capture@d=base_rate": res[0]["capture"]})
+                         "ap": res[0]["ap"], f"capture{AT}": res[0]["capture"]})
     return pd.DataFrame(rows)
 
 
@@ -265,8 +272,8 @@ def e9_cost(df, mission, fitted):
 
 # ---- E10: block bootstrap --------------------------------------------------------------------
 
-def e10_bootstrap(df, mission, fitted, n_boot=1000, budgets=(0.13, 0.20), seed=SEED):
-    """Resample whole G5NR days of the test block; thresholds stay fixed from validation.
+def e10_bootstrap(df, mission, fitted, n_boot=1000, budgets=tuple(BUDGETS), seed=SEED):
+    """Resample whole G5NR days of the test block; each policy's radar on/off record stays fixed.
 
     Every policy is scored on the same draws, so the second table gives paired differences:
     the best policy (highest mean AUC) minus each other policy, per draw."""
@@ -283,14 +290,14 @@ def e10_bootstrap(df, mission, fitted, n_boot=1000, budgets=(0.13, 0.20), seed=S
     rows, per_draw = [], {}
     for name, pol in fitted.items():
         s_va, s_te = pol.score(va), pol.score(te)
-        ths = {d: threshold_for(s_va, d) for d in budgets}
-        stats = {"auc": [], "ap": [], **{f"capture@{int(d * 100)}%": [] for d in budgets}}
+        on = {b: fires(s_va, va, s_te, te, b) for b in budgets}
+        stats = {"auc": [], "ap": [], **{f"capture@{b}min": [] for b in budgets}}
         for ix in draws:
             yy, ss = y[ix], s_te[ix]
             stats["auc"].append(roc_auc_score(yy, ss))
             stats["ap"].append(average_precision_score(yy, ss))
-            for d in budgets:
-                stats[f"capture@{int(d * 100)}%"].append((ss[yy] >= ths[d]).mean())
+            for b in budgets:
+                stats[f"capture@{b}min"].append(on[b][ix][yy].mean())
         per_draw[name] = {k: np.asarray(v) for k, v in stats.items()}
         for k, v in stats.items():
             rows.append({"policy": name, "metric": k, "mean": np.mean(v),

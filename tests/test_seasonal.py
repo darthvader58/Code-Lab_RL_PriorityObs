@@ -56,14 +56,15 @@ class SeasonalProtocolTests(unittest.TestCase):
         imputer=p.model['pre'].named_transformers_['x']['impute']
         self.assertEqual(imputer.statistics_[0],3.)
         self.assertEqual(imputer.indicator_.features_.tolist(),[0])
-        before=scored_rows(st,se,label(test),np.ones(3),(.2,))[0]
+        sun=lambda f: f.assign(sun_before=np.arange(len(f),dtype=float),orbit=0)
+        rows=lambda a,b: scored_rows(a,sun(train),b,sun(test),label(test),np.ones(3),(11,))[0]
+        before=rows(st,se)
         test.target=1-test.target
         p2,st2,se2=fit_seasonal_policy(LearnedPolicy('lr',['x']),train,test,label)
-        after=scored_rows(st2,se2,label(test),np.ones(3),(.2,))[0]
+        after=rows(st2,se2)
         self.assertEqual(before['score_threshold'],after['score_threshold'])
         self.assertEqual(before['realized_duty'],after['realized_duty'])
-        self.assertEqual(before['nominal_budget'],.2)
-        self.assertNotEqual(before['realized_duty'],.2)
+        self.assertEqual(before['budget'],11)
         with self.assertRaises(ValueError):
             fit_seasonal_policy(p,train,train,label)
 
@@ -86,9 +87,17 @@ class SeasonalProtocolTests(unittest.TestCase):
             self.assertAlmostEqual(auc[k],roc_auc_score(y[ix],scores[ix]),places=14)
             self.assertAlmostEqual(ap[k],average_precision_score(y[ix],scores[ix]),places=14)
 
-    def test_oracle_is_reference_and_uses_exact_rank_budget(self):
+    def test_mask_scores_a_stratum_of_one_battery_run(self):
+        n=400; f=pd.DataFrame({'sun_before':np.zeros(n),'orbit':np.arange(n)//92})
+        s=np.linspace(1,2,n)[::-1]; mask=np.arange(n)>=200
+        r=scored_rows(s,f,s,f,np.ones(n,bool),np.ones(n),(11,),mask=mask)[0]
+        # No sunlight: the single charge is gone within 20 minutes, so nothing is left here.
+        self.assertEqual(r['realized_duty'],0.)
+
+    def test_oracle_is_reference_and_fires_only_on_rain(self):
         y=np.array([0,1,1,0],bool); rain=np.array([0,2,3,0.])
-        r=scored_rows(None,rain,y,rain,(.5,),oracle=True)[0]
+        f=pd.DataFrame({'sun_before':np.arange(4.),'orbit':0})
+        r=scored_rows(None,None,rain,f,y,rain,(11,),oracle=True)[0]
         self.assertEqual(r['capture'],1.)
         self.assertEqual(r['realized_duty'],.5)
         self.assertEqual(r['threshold_source'],'oracle_held_out_truth_reference')

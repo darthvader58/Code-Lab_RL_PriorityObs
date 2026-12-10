@@ -31,11 +31,13 @@ class Mission:
     val_months: tuple = ("2005-10",)
     test_months: tuple = ("2005-11", "2005-12", "2006-01", "2006-02")
     threshold: float = MM_PER_HR
+    altitude_km: float = 400.0     # for the eclipse test in battery.py
 
 
 # `solar_hour` is cyclic, so every tier uses its sin/cos encoding (sin_sh, cos_sh) instead.
 EARTHCARE = Mission(
     name="earthcare",
+    altitude_km=393.0,
     data_path=ROOT / "missions" / "earthcare" / "data" / "EarthCare_trackwise_decisions.parquet",
     results_dir=ROOT / "missions" / "earthcare" / "results",
     label_col="prectot_nadir",
@@ -60,6 +62,7 @@ EARTHCARE = Mission(
 # TRMM had no working broadband radiometer in 2005, so lwtup_mean stands in for the VIRS window.
 TRMM = Mission(
     name="trmm",
+    altitude_km=402.0,
     data_path=ROOT / "missions" / "trmm" / "data" / "TRMM_trackwise_decisions.parquet",
     results_dir=ROOT / "missions" / "trmm" / "results",
     label_col="prectot_radar",
@@ -83,6 +86,7 @@ TRMM = Mission(
 # the label footprint and latitude bands reaching the 50-degree orbit's mid-latitudes.
 FY3G = Mission(
     name="fy3g",
+    altitude_km=407.0,
     data_path=ROOT / "missions" / "fy3g" / "data" / "FY3G_trackwise_decisions.parquet",
     results_dir=ROOT / "missions" / "fy3g" / "results",
     label_col="prectot_radar",

@@ -43,7 +43,7 @@ def run(args):
             "python":platform.python_version(),"numpy":np.__version__,"pandas":pd.__version__,
             "sklearn":sklearn.__version__,"lightgbm":lightgbm.__version__,
             "code_hashes":{p.name:sha256(p) for p in Path(__file__).parent.glob('*.py')
-                           if p.name in ('core.py','experiments.py','seasonal.py','run_seasonal.py','missions.py')},
+                           if p.name in ('battery.py','core.py','experiments.py','seasonal.py','run_seasonal.py','missions.py')},
             "label":m.label_col,"label_threshold":m.threshold,"mass_column":m.mass_col,
             "models":"unchanged P1-P7; P8 oracle reference only",
             "preprocessing":"fit only on the seven training months, including MLP internal validation",

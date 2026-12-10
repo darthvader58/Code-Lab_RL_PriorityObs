@@ -23,6 +23,7 @@ import sklearn
 from . import experiments as E
 import lightgbm
 
+from .battery import BUDGETS
 from .core import SEED, load
 from .missions import get_mission
 
@@ -41,9 +42,9 @@ def plot_curves(df, group, title, path):
     fig, ax = plt.subplots(figsize=(6, 4.5))
     for name, g in df.groupby(group, sort=False):
         ref = name in ("P1 random", "P8 oracle")
-        ax.plot(100 * g["d"], 100 * g["capture"], ("--" if ref else "-"),
+        ax.plot(g["minutes_per_orbit"], 100 * g["capture"], ("--" if ref else "-"),
                 color=("0.55" if ref else None), lw=1.4, label=name)
-    ax.set(xlabel="duty cycle d (%)", ylabel="capture@d (%)", xlim=(0, 100), ylim=(0, 101),
+    ax.set(xlabel="radar minutes per orbit", ylabel="rainy minutes caught (%)", xlim=(0, 92), ylim=(0, 101),
            title=title)
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8, frameon=False)
@@ -88,6 +89,7 @@ def main(argv=None):
             "python": platform.python_version(), "numpy": np.__version__,
             "pandas": pd.__version__, "sklearn": sklearn.__version__, "lightgbm": lightgbm.__version__,
             "label": f"{mission.label_col} >= {mission.threshold:.6g} kg m-2 s-1",
+            "battery_percent_per_radar_minute": BUDGETS,
             "split": {"train": mission.train_months, "val": mission.val_months,
                       "test": mission.test_months}}
     save = lambda t, name: (t.to_csv(out / f"{name}.csv", index=False), log(f"wrote {name}.csv"))
@@ -104,7 +106,7 @@ def main(argv=None):
         if "e3" in a.experiments:
             save(table, "e3_capture_table")
             save(curves, "e3_capture_curves")
-            plot_curves(curves, "policy", f"{mission.name}: capture vs duty cycle (test block)",
+            plot_curves(curves, "policy", f"{mission.name}: capture vs radar minutes per orbit (test block)",
                         out / "fig3_capture_curves.png")
     if "e4" in a.experiments:
         grid, extra = E.e4_label_geometry(df, mission)
@@ -115,7 +117,7 @@ def main(argv=None):
         save(tiers, "e5_tiers")
         save(night, "e5_night_curves")
         plot_curves(night.rename(columns={"tier": "policy"}), "policy",
-                    f"{mission.name}: capture vs duty cycle by tier, night only",
+                    f"{mission.name}: capture vs radar minutes per orbit by tier, night only",
                     out / "fig5_tiers_night.png")
     if "e6" in a.experiments:
         save(E.e6_strata(df, mission), "e6_strata")
