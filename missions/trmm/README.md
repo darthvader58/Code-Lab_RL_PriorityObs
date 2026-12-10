@@ -33,7 +33,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel
 
 ## Seasonal robustness evaluation
 
-The historical CSVs in `results/` are preserved as the **Chronological future-season stress test**
+The CSVs in `results/` are the **Chronological future-season stress test**
 (June–September train, October validation, November–January test including the existing February
 tail). The primary seasonal evaluation lives separately in `results/seasonal_lomo/`.
 
@@ -44,6 +44,7 @@ python -m baselines.paper_figures --protocol seasonal --mission trmm
 
 The seasonal command includes P1–P8, including MLP and oracle reference, and records eight G5NR
 weather-month folds with February merged into January. Preprocessing and thresholds use only the
-other seven months. Every score includes nominal and realized duty. See
+other seven months. The radar runs on a
+battery that sustains about 11 minutes per orbit (`baselines/battery.py`). See
 `docs/baseline_paper/07_experiments.md` for tests, smoke runs, provenance, resuming and output definitions.
 The notebook retains the historical section and displays the new monthly results separately.

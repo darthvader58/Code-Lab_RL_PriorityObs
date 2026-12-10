@@ -150,13 +150,13 @@ AUC is reported as 1 − AUC):
 Combining the 13 always-available inputs (the diagnostic proxies plus geometry: `lat`, `sin_lon`,
 `cos_lon`, sine and cosine of `solar_hour`, and nadir land/ocean fractions):
 
-| model | ROC-AUC [95% CI] | average precision | rainy minutes caught with the radar on 20% of the time |
+| model | ROC-AUC [95% CI] | average precision | rainy minutes caught with ~11 radar minutes per orbit |
 |---|---|---|---|
-| logistic regression | 0.837 [0.834, 0.840] | 0.409 | 60.3% |
-| small neural network (64-64) | 0.889 [0.887, 0.891] | 0.527 | 65.1% |
-| **LightGBM gradient boosting** | **0.893 [0.891, 0.896]** | **0.544** | **66.4%** |
+| logistic regression | 0.837 [0.834, 0.840] | 0.409 | 43.5% |
+| small neural network (64-64) | 0.889 [0.887, 0.891] | 0.527 | 48.6% |
+| **LightGBM gradient boosting** | **0.893 [0.891, 0.896]** | **0.544** | **48.9%** |
 
-against a 12.8% base rate and 19.7% for random gating. Cloud optical thickness carries the most
+against a 12.8% base rate and 12.1% for random gating. Cloud optical thickness carries the most
 signal, which lines up with the physical picture: optically thick cloud is where precipitation tends
 to form, so a passive imager measuring cloud thickness is measuring a real precursor of what the
 radar would find. Full results are in §10.
@@ -511,19 +511,21 @@ It writes the parquet (SHA-256 `9fe09a93c8b0640f73f23d8422f869573ca172c90c242a45
 `python -m baselines.run_baselines --mission earthcare --mlp` runs experiments E1–E11 on this dataset
 and writes every table and figure to `missions/earthcare/results/` with the dataset hash, package
 versions and seed in `run_meta.json`. The notebook `missions/earthcare/EarthCare_trackwise.ipynb`
-explains each result. The task: rain (≥ 1 mm/hr at nadir) in 12.8% of test minutes; the radar may be
-on for a fraction *d* of minutes; capture@d is the share of rainy minutes it is on for.
+explains each result. The task: rain (≥ 1 mm/hr at nadir) in 12.8% of test minutes; the radar runs
+on a battery that recharges only in sunlight (`baselines/battery.py`), enough for about 11 minutes
+per orbit; capture is the share of rainy minutes it is on for. Why a battery, and why 11 minutes:
+`baseline_paper/05_baselines.md` §5.3.
 
-| policy | AUC | capture@13% | capture@20% | rain amount caught @ 20% |
+| policy | AUC | capture, 11 min/orbit | capture, 18 min/orbit | rain amount caught, 11 min/orbit |
 |---|---|---|---|---|
-| random | 0.501 | 12.9% | 19.7% | 20.2% |
-| geometry only (logistic regression) | 0.593 | 18.2% | 27.5% | 31.8% |
-| latitude band | 0.629 | 18.5% | 28.0% | 34.5% |
-| one passive feature (optical depth by day, cloud-top temperature by night) | 0.718 | 29.0% | 41.8% | 53.1% |
-| logistic regression | 0.837 | 45.5% | 60.3% | 71.7% |
-| small neural network | 0.889 | 50.4% | 65.1% | 71.8% |
-| **LightGBM** | **0.893** | **50.8%** | **66.4%** | **72.7%** |
-| oracle | 1.000 | 100% | 100% | 91.7% |
+| random | 0.501 | 12.1% | 18.9% | 12.6% |
+| geometry only (logistic regression) | 0.593 | 16.3% | 25.8% | 18.5% |
+| latitude band | 0.629 | 17.3% | 27.0% | 21.4% |
+| one passive feature (optical depth by day, cloud-top temperature by night) | 0.718 | 28.5% | 41.3% | 39.4% |
+| logistic regression | 0.837 | 43.5% | 59.4% | 55.8% |
+| small neural network | 0.889 | 48.6% | 64.3% | 56.5% |
+| **LightGBM** | **0.893** | **48.9%** | **65.3%** | **56.0%** |
+| oracle | 1.000 | 95.2% | 100% | 82.2% |
 
 Main findings:
 
@@ -531,15 +533,15 @@ Main findings:
   time-blocked split: neighbouring minutes sharing a weather snapshot do not inflate this model's
   score.
 - **Seasons (E2).** Holding out each month in turn gives AUC 0.811–0.844.
-- **Uncertainty (E10).** Day-block bootstrap intervals are narrow and do not overlap between
-  successive policies. LightGBM beats the neural network on every resample (AUC +0.004
-  [+0.003, +0.005]; capture@20% +1.4 points [+0.8, +2.0]).
-- **Label geometry (E4).** Trained on nadir rain, the policy catches 66.4% of nadir rain but 51.1%
-  of swath rain at 20% duty, while its precision looks like 75.0% on the swath label against 44.7%
+- **Uncertainty (E10).** Day-block bootstrap intervals are narrow. LightGBM out-ranks the neural
+  network on every resample (AUC +0.004 [+0.003, +0.005]), but their capture is tied (+0.4 points
+  [−0.1, +0.9]); every other step up the table is a clear gain.
+- **Label geometry (E4).** Trained on nadir rain, the policy catches 48.9% of nadir rain but 34.7%
+  of swath rain, while its precision looks like 80.8% on the swath label against 52.1%
   on nadir. For convective rain, 77% of swath-convective minutes have none at nadir and precision
-  goes from 5.9% (nadir) to 25.5% (swath). The label must match the radar's footprint.
+  goes from 8.3% (nadir) to 35.3% (swath). The label must match the radar's footprint.
 - **Night (E5).** Without optical depth (night-capable inputs), the switched day/night policy keeps
-  89% of its full skill; geometry alone keeps 57%.
+  84% of its full skill; geometry alone keeps 54%.
 - **Regions (E6).** Ranking is best over land (AUC 0.950) and poleward of 60° (0.940), weakest in
   the tropics (0.846), where rain is most frequent (19.3% of minutes).
 - **Features (E11).** The model depends most on `tautot_max`, `tautot_mean`, `lwtup_mean` and
@@ -549,5 +551,5 @@ Main findings:
   60 s decision interval. This was timed on a laptop; timing on a Raspberry Pi–class board or a
   flight-representative processor has not been done (paper Limitation 11).
 
-**The bar for an RL policy on EarthCARE:** beat LightGBM's capture at the same duty cycle on the same
-test period (66.4% at 20%; AUC 0.893).
+**The bar for an RL policy on EarthCARE:** beat LightGBM's capture on the same battery and the same
+test period (48.9% at 11 radar minutes per orbit; AUC 0.893).

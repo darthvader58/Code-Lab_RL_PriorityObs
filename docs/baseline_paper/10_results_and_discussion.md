@@ -26,14 +26,17 @@ E1's random split places nearby decisions from shared weather snapshots on both 
 split, but its comparison with the chronological test also changes seasonal composition. Similar
 scores do not prove absence of leakage, and a decline cannot be attributed exclusively to leakage.
 
-## 10.2 Gating value under seasonal budgets (E2, E3, E10)
+## 10.2 Gating value on a battery (E2, E3, E10)
 
-Read the monthly capture curves alongside monthly base rate and realized duty. A nominal 20%
-training quantile does not enforce a 20% hard operational budget in a new month. Higher event
-capture may accompany increased radar use; distinguish ranking quality (AUC/AP), event capture,
-mass capture, precision and budget drift. P8 is an unattainable reference with truth available.
-Its ceiling depends on the month's base rate, and its primary rain-rate ordering is not necessarily
-a mass-optimal ordering for scanning-radar mean-rain weights.
+Read monthly capture alongside the base rate and the radar minutes used per orbit. Every gate runs on
+the same battery (§5.3), so differences in capture come from *which* minutes it spends, not from
+extra radar time. Distinguish ranking quality (AUC/AP), event capture, mass capture and precision.
+P8 is an unattainable reference with truth available. It maximizes rainy minutes caught, which is
+not necessarily the most rain mass.
+
+**The main case is one scenario.** State the 11-minute result with the 18- and 23-minute ones beside
+it. The ordering of the policies matters more than any single capture figure, which scales with the
+battery assumed.
 
 Report within-month whole-day bootstrap intervals, including paired comparisons against the
 prespecified P6 reference. An interval endpoint averaged across months is a descriptive summary,
@@ -48,9 +51,9 @@ primary task. In E4, mass metrics follow the scored geometry; in primary E2/E3/E
 follow the mission's existing mass column.
 
 Compare day, night and switched policies across months. Optical-depth tiers are unavailable for
-night-only evaluation, and diagnostic G5NR proxies are not real onboard retrievals. E6 keeps one
-global training-fold threshold when reporting each latitude and land/ocean stratum. Duty drift in
-a stratum is deployment evidence; retuning locally would hide it. Retain the existing E9 cost
+night-only evaluation, and diagnostic G5NR proxies are not real onboard retrievals. E6 splits
+one battery run by latitude and land/ocean stratum. Where the gate chose to spend its charge is
+deployment evidence; a battery per stratum would hide it. Retain the existing E9 cost
 measurements and the limitation that laptop timings are not flight-hardware measurements.
 
 ## 10.4 Label difficulty, availability and interpretation (E7, E8, E11)
@@ -82,11 +85,11 @@ results remain separately labeled; do not mix them into seasonal means.
 
 These experiments measure robustness across a limited set of G5NR model-weather months, not a
 complete annual cycle, multiple years, real sensor distributions, or future climates. Base rates,
-thresholds, realized duty and feature importance may vary by month and mission.
+thresholds, radar use and feature importance may vary by month and mission.
 
-A future sequential policy should be evaluated under both protocols, with its state/reset rules,
-budget constraints and observable inputs explicit. Compare its capture at comparable **realized**
-radar use and its monthly worst-case performance as well as its mean. A gap to the oracle is not
+A future sequential policy should be evaluated under both protocols on **the same battery**
+(`baselines/battery.py`), with the state of charge as an input. Because the battery is enforced, its capture is directly
+comparable with the baselines here. Report its monthly worst case as well as its mean. A gap to the oracle is not
 a guarantee that RL can close it. The two retained answers remain distinct:
 
 - Future-season transfer: how well does preparation on earlier months transfer into later weather?

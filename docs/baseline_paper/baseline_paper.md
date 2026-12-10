@@ -90,8 +90,8 @@ offline checks done (`docs/FY3G_trackwise_method.md`); its extraction has not be
 The program's goal is autonomous, onboard prioritization of Earth-science observations in a changing
 environment. This paper studies one concrete, measurable instance of it: when to activate a
 spacecraft's active radar. Spaceborne radars measure precipitation and cloud structure that passive
-sensors cannot, but they are far more expensive to run. If a radar could only run for a fraction *d*
-of each orbit, which moments should it prioritize? The decision has to be made onboard, once per
+sensors cannot, but they are far more expensive to run. If a radar's battery carries it for only about
+11 minutes of each orbit, which moments should it prioritize? The decision has to be made onboard, once per
 minute, using only what the passive sensors on the same spacecraft observe at that moment, while the
 weather below changes from one minute to the next.
 
@@ -124,7 +124,7 @@ RQ1–RQ4 answer it for each mission separately; RQ5 answers it across missions.
 
 - **RQ1 — Predictability.** For each mission, how well does passive context predict precipitation in
   the radar's own footprint, when the evaluation is free of temporal leakage?
-- **RQ2 — Prioritization value.** At a duty-cycle budget *d*, what fraction of radar-measurable precipitation
+- **RQ2 — Prioritization value.** On a battery that sustains about 11 radar minutes per orbit, what fraction of radar-measurable precipitation
   does a passive-driven gate capture, compared with random gating, geometry-only gating, and the
   oracle?
 - **RQ3 — Label geometry.** How much does scoring against the passive sensor's swath, instead of the
@@ -147,16 +147,16 @@ RQ1–RQ4 answer it for each mission separately; RQ5 answers it across missions.
    radar line inflates the positive rate 2.2× (13.7% → 30.0%), and 54.5% of swath-rainy minutes have
    no rain under the radar; for TRMM's scanning radar the inflation falls to 1.54×; FY-3G
    **[TO RUN]**.
-3. **Budget-constrained baselines per mission.** Capture-vs-duty-cycle curves for random,
+3. **Battery-constrained baselines per mission.** Capture on an eclipse-aware battery (§5.3) for random,
    geometry-only, single-threshold, logistic-regression, gradient-boosting, and oracle gates, under both seasonal LOMO and the chronological future-season stress test. The following numbers
-   are historical chronological results, not seasonal averages. EarthCARE done: LightGBM AUC 0.893, 66.4% capture at 20% duty; TRMM done:
-   LightGBM AUC 0.849, 40.7% capture (logistic regression 43.2%; oracle 48.7%); FY-3G **[TO RUN]**.
+   are historical chronological results, not seasonal averages. EarthCARE done: LightGBM AUC 0.893, 48.9% capture on the 11-minute battery; TRMM done:
+   LightGBM AUC 0.849, 25.6% capture (logistic regression 25.0%; oracle 30.9%); FY-3G **[TO RUN]**.
 4. **Onboard feasibility per mission.** The same curves for cheap feature tiers, day and night, with
-   the compute and memory cost of each policy. EarthCARE done: night-capable inputs keep 89% of
+   the compute and memory cost of each policy. EarthCARE done: night-capable inputs keep 84% of
    capture; policies cost 3 kB – 1 MB and about 1 ms per decision; TRMM done; FY-3G **[TO RUN]**.
 5. **A cross-mission comparison** of how orbit sampling and radar geometry shape gating skill,
    including whether a policy trained on one mission transfers to another. EarthCARE ↔ TRMM done
-   (transfer loss ≤ 2.5 points); FY-3G **[TO RUN]**.
+   (loss moving a policy to TRMM ≤ 2.7 points); FY-3G **[TO RUN]**.
 
 ## 4. The datasets (→ `03_dataset.md`)
 
@@ -180,21 +180,25 @@ The label must be computed from the cells the radar could actually measure. For 
 narrow nadir line inside a 150 km imager swath, so a swath label rewards a policy for minutes the radar
 could not have measured. On EarthCARE the nadir positive rate is 13.7% vs. 30.0% for the swath at
 ≥ 1 mm/hr, with 54.5% of swath positives having nothing under the radar. A policy trained on nadir
-rain catches 66.4% of nadir rain but only 51.1% of swath rain at 20% duty. For TRMM and FY-3G the radar itself scans 247–303 km, so the gap between radar footprint and
+rain catches 48.9% of nadir rain but only 34.7% of swath rain on the 11-minute battery. For TRMM and FY-3G the radar itself scans 247–303 km, so the gap between radar footprint and
 passive swath is smaller: 1.54× on TRMM; FY-3G **[TO RUN]**.
 
 ## 6. The baselines (→ `05_baselines.md`)
 
 - **Label (all three missions):** precipitation ≥ 1 mm/hr in the radar footprint (CPR nadir line,
   PR swath, PMR swath).
-- **Primary metric:** *capture@d*, the fraction of positive minutes the gate fires on when it may fire
-  on a fraction *d* of minutes. Also mass-capture, precision@d, ROC-AUC, average precision.
+- **Budget:** a battery. A radar minute costs 5% of the charge, a sunlit minute returns 1%, eclipse
+  returns nothing, which sustains about 11 radar minutes per orbit on all three missions. The costs
+  are JPL's; it is a scenario for a smaller mission, since these radars themselves can run almost
+  continuously. 18 and 23 minutes are reported as sensitivity (§5.3).
+- **Primary metric:** *capture*, the fraction of positive minutes the radar is on for. Also
+  mass-capture, precision, ROC-AUC, average precision.
 - **Policies:** random; always-on; geometry-only; latitude band; single-feature threshold; logistic
   regression; gradient-boosted trees (LightGBM); small MLP; oracle. One set per mission.
-- **EarthCARE bar for RL:** LightGBM, AUC 0.893 [0.891, 0.896], capture@20% 66.4%.
-- **Threshold rule:** each learned score is turned into a gate by picking the threshold that fires on
-  a nominal fraction *d* of training-month scores (seasonal) or October validation scores
-  (chronological); report realized duty because deployment drift and ties can violate the target.
+- **EarthCARE bar for RL:** LightGBM, AUC 0.893 [0.891, 0.896], 48.9% capture on the 11-minute battery.
+- **Threshold rule:** each learned score is turned into a gate by picking the strictest threshold that
+  still spends the battery on the training months (seasonal) or October (chronological). The battery
+  is enforced on the test months, so the budget can never be exceeded.
 
 ## 7. Onboard feasibility (→ `06_onboard_feasibility.md`)
 
@@ -206,7 +210,7 @@ passive swath is smaller: 1.54× on TRMM; FY-3G **[TO RUN]**.
 
 ## 8. Experiments to run before submission (→ `07_experiments.md`)
 
-E1–E11 are run **per mission**: time-blocked split, leave-one-month-out, capture@d curves, label
+E1–E11 are run **per mission**: time-blocked split, leave-one-month-out, capture curves, label
 geometry grid, feature tiers × day/night, stratified skill, label sensitivity, missing-data
 accounting, policy cost, bootstrap intervals, feature importance. **E12** compares the three missions
 and tests cross-mission transfer.
@@ -215,8 +219,8 @@ and tests cross-mission transfer.
 
 G5NR diagnostics are idealized proxies, not instrument retrievals; ~7 km vs. sub-km to ~5 km radar
 footprints; one simulated period (2005–06) from a model with a known split-ITCZ bias; the real radars
-run continuously, so the budget models a future power-limited radar; decisions are scored
-independently. EarthCARE samples only ~14:00 and ~02:00 local time; TRMM and FY-3G sample all local
+have the power to run almost continuously, so the battery is a scenario for a smaller future mission; the
+policies do not plan how to spend it. EarthCARE samples only ~14:00 and ~02:00 local time; TRMM and FY-3G sample all local
 times but only over many days. TRMM covers only the tropics and subtropics, FY-3G reaches ±50°, and
 only EarthCARE samples poleward of 50°, at two local times. Passive context is visible/infrared on all
 three missions; microwave-context gating needs brightness temperatures G5NR does not produce and is
@@ -229,7 +233,7 @@ hardware timing, and sequential RL per mission.
 Passive-context gates are evaluated separately for EarthCARE and TRMM under two distinct
 protocols: seasonal LOMO measures consistency across the sampled weather regimes, while the
 chronological future-season stress test measures transfer from earlier to later months. Per-month
-results, realized duty, uncertainty and feature importance are required to support the claim;
+results, radar use, uncertainty and feature importance are required to support the claim;
 fixed November–January numbers alone do not establish all-season performance. Numerical claims
 come from [16_seasonal_results.md](16_seasonal_results.md), generated from the seasonal CSVs.
 

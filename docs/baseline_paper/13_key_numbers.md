@@ -61,7 +61,7 @@ in the cross-mission section (E12); FY-3G has no numbers yet.
 | orbit-sampled land / water mean | 0.339 / 0.661 | same |
 | mixed-surface decisions (0.05–0.95 land) | 17.11% | same |
 | minutes within 6 h around 14:00/02:00 local | 82% | notebook §4 |
-| CPR / ATLID power | ~308 W / ~310 W | `../feature_set.md` |
+| CPR / ATLID power | ~300 W / ~310 W | earthcare_eoportal / `../feature_set.md` |
 
 ## EarthCARE labels (threshold 1 mm/hr = 1/3600 kg m⁻² s⁻¹; all rows finite)
 
@@ -90,6 +90,19 @@ Reproduce with the snippet in `04_label_finding.md`.
 | `cldtot_mean` | 0.651 | 3 decisions |
 | `lwtup_mean` | 0.838 | 6 decisions |
 
+## The radar's battery (`baselines/battery.py`, §5.3)
+
+| quantity | value | source |
+|---|---|---|
+| charge per radar minute / per sunlit minute / in eclipse | −5% / +1% / 0 | candela2022dt; eclipse rule ours |
+| orbit length, EarthCARE / TRMM / FY-3G | 92.5 / 92.4 / 92.6 min | orbit tracks; FY-3G from its TLE set |
+| mean eclipse per orbit | 35 / 34 / 32 min | same, Sun position |
+| radar minutes per orbit the battery sustains | 11.5 / 11.7 / 12.1 | sunlit minutes ÷ 5 |
+| sensitivity cases | 18 min (3.2% per radar minute), 23 min (2.5%) | 20% of the whole orbit; RainCube's one orbit in four |
+| P6 radar minutes used per orbit, test block: mean / 95th percentile / maximum | EarthCARE 11.1 / 18 / 24; TRMM 11.5 / 18 / 27 | E3 |
+| real battery use per eclipse with the radar always on | EarthCARE ~11% (calculated), TRMM 14–16% (measured) | earthcare_eoportal, trmm_power |
+| real radar observing time | EarthCARE ~96% of the window (estimate from outage notices); TRMM every orbit | earthcare_cpr_disclaimer, jaxa_cpr_suspension |
+
 ## Historical EarthCARE chronological future-season stress test (Nov 2005 – Jan 2006; `missions/earthcare/results/`)
 
 Split: train Jun–Sep 2005, validation Oct 2005, test Nov 2005 – Jan 2006 (G5NR time), one weather
@@ -97,37 +110,37 @@ step dropped at each boundary. Train / val / test rows: 174,750 / 44,580 / 133,3
 Tier A = 13 inputs (`cldtot_mean`, `cldtmp_mean`, `tautot_mean`, `tautot_max`, `lwtup_mean`,
 `lwtup_fore`, `lat`, `sin_sh`, `cos_sh`, `sin_lon`, `cos_lon`, `land_frac_nadir`, `ocean_frac_nadir`).
 
-| policy (E3) | AUC [95% CI] | AP | capture@13% | capture@20% | mass-capture@20% |
-|---|---|---|---|---|---|
-| P1 random | 0.501 | 0.127 | 12.9% | 19.7% | 20.2% |
-| P2 geometry LR | 0.593 [0.589, 0.598] | 0.166 | 18.2% | 27.5% | 31.8% |
-| P3 latitude band | 0.629 | 0.179 | 18.5% | 28.0% | 34.5% |
-| P4 single threshold | 0.718 [0.715, 0.722] | 0.263 | 29.0% | 41.8% | 53.1% |
-| P5 logistic regression | 0.837 [0.834, 0.840] | 0.408 | 45.5% | 60.3% | 71.7% |
-| P6 LightGBM | **0.893 [0.891, 0.896]** | **0.544** | **50.8%** | **66.4%** | **72.7%** |
-| P7 MLP 64-64 | 0.889 [0.887, 0.891] | 0.527 | 50.4% | 65.1% | 71.8% |
-| P8 oracle | 1.000 | 1.000 | 100% | 100% | 91.7% |
+| policy (E3) | AUC [95% CI] | AP | capture@11min | capture@18min | capture@23min | mass-capture@11min |
+|---|---|---|---|---|---|---|
+| P1 random | 0.501 | 0.127 | 12.1% | 18.9% | 24.2% | 12.6% |
+| P2 geometry LR | 0.593 [0.589, 0.598] | 0.166 | 16.3% | 25.8% | 32.1% | 18.5% |
+| P3 latitude band | 0.629 | 0.179 | 17.3% | 27.0% | 33.1% | 21.4% |
+| P4 single threshold | 0.718 [0.715, 0.722] | 0.263 | 28.5% | 41.3% | 50.2% | 39.4% |
+| P5 logistic regression | 0.837 [0.834, 0.840] | 0.408 | 43.5% | 59.4% | 68.3% | 55.8% |
+| P6 LightGBM | **0.893 [0.891, 0.896]** | **0.544** | **48.9%** | **65.3%** | **74.4%** | **56.0%** |
+| P7 MLP 64-64 | 0.889 [0.887, 0.891] | 0.527 | 48.6% | 64.3% | 73.2% | 56.5% |
+| P8 oracle | 1.000 | 1.000 | 95.2% | 100% | 100% | 82.2% |
 
 | quantity | value | experiment |
 |---|---|---|
-| P6 lift at 20% duty | 3.4× random's capture (66.4% / 19.7%); precision ÷ base rate (E3 `lift` column) 3.5× | E3 |
-| P6 − P7 paired difference | AUC +0.004 [+0.003, +0.005]; capture@20% +1.4 pts [+0.8, +2.0]; capture@13% +0.4 pts [−0.1, +0.9] | E10 |
-| P6 − P5 paired difference | AUC +0.056 [+0.054, +0.059]; capture@20% +6.1 pts [+5.3, +7.0] | E10 |
-| random vs. time-blocked split (P5, d = 13%) | AUC 0.833 vs. 0.837; capture 43.9% vs. 45.5% | E1 |
+| P6 vs. random, 11-minute battery | 4.0× random's capture (48.9% / 12.1%); precision ÷ base rate 4.1× | E3 |
+| P6 − P7 paired difference | AUC +0.004 [+0.003, +0.005]; capture@11min +0.4 pts [−0.1, +0.9]; capture@18min +1.0 pts [+0.4, +1.6] | E10 |
+| P6 − P5 paired difference | AUC +0.056 [+0.054, +0.059]; capture@11min +5.4 pts [+4.7, +6.1] | E10 |
+| random vs. time-blocked split (P5) | AUC 0.833 vs. 0.837 | E1 |
 | leave-one-month-out AUC (P5 / P6 / P7) | 0.811 – 0.844 / 0.887 – 0.907 / 0.879 – 0.905 over 8 months | E2 |
 | Nov–Jan AUC, trained Jun–Sep vs. on the other 7 months (P5 / P6 / P7) | 0.837 → 0.843 / 0.893 → 0.905 / 0.889 → 0.903 (gain +0.006 / +0.012 / +0.014; descriptive protocol difference; confounded by training size and calibration) | E2, E3 |
-| nadir-trained policy, capture@20% on nadir / swath labels | 66.4% / 51.1% | E4 |
-| swath-trained policy, capture@20% on nadir / swath labels | 64.7% / 50.7% | E4 |
-| precision@20%, nadir-trained, on nadir / swath labels (`prectot`) | 44.7% / 75.0% | E4 |
+| nadir-trained policy, capture@11min on nadir / swath labels | 48.9% / 34.7% | E4 |
+| swath-trained policy, capture@11min on nadir / swath labels | 48.0% / 35.0% | E4 |
+| precision@11min, nadir-trained, on nadir / swath labels (`prectot`) | 52.1% / 80.8% | E4 |
 | convective: test positive rate nadir / swath; swath-positive & nadir-negative | 1.2% / 5.2%; 77.3% | E4 |
-| convective: precision@20% on nadir / swath labels; AUC range | 5.9% / 25.5%; 0.957–0.965 | E4 |
-| day capture@20%, Tier A / A without `tautot` / B / C | 67.6% / 55.1% / 55.9% / 33.2% | E5 |
-| night capture@20%, A without `tautot` / B / C | 49.8% / 49.8% / 33.1% | E5 |
-| switched day/night retention vs. Tier A | A−τ 89.2%, B 90.2%, C 56.7% | E5 |
+| convective: precision@11min on nadir / swath labels; AUC range | 8.3% / 35.3%; 0.957–0.965 | E4 |
+| day-only radar, capture@11min, Tier A / A without `tautot` / B / C | 75.9% / 51.5% / 46.1% / 37.4% | E5 |
+| night-only radar, capture@11min, A without `tautot` / B / C | 55.3% / 53.3% / 38.3% | E5 |
+| switched day/night capture@11min, Tier A; retention vs. Tier A | 40.2%; A−τ 83.7%, B 79.7%, C 53.9% | E5 |
 | AUC by region | tropics 0.846, subtropics 0.876, mid-latitudes 0.874, polar 0.940, ocean 0.861, land 0.950, mixed 0.912 | E6 |
-| duty used by region at the global 20% threshold | tropics 30.2%, polar 6.2% | E6 |
+| share of minutes the radar is on, by region | tropics 19.0%, polar 3.4% | E6 |
 | P6 AUC by label | ≥ 0.1 mm/hr 0.926, ≥ 1 0.893, ≥ 5 0.922, convective ≥ 1 0.957, median split 0.926 | E7 |
-| capture at d = base rate, ≥ 5 mm/hr / convective | 41.1% / 30.4% (P6) | E7 |
+| capture@11min, ≥ 5 mm/hr / convective | 68.4% / 87.0% (P6) | E7 |
 | policy size | P5 16 params, 3.3 kB; P7 5,249 params, 134 kB; P6 18,300 params (300 trees), 1.05 MB | E9 |
 | wall time per decision (Python, laptop CPU) | 0.8–1.3 ms for all learned policies (varies ±0.3 ms between runs) | E9 |
 | top permutation importance (AUC drop) | `tautot_max` 0.207, `tautot_mean` 0.091, `lwtup_mean` 0.052, `cldtot_mean` 0.038 | E11 |
@@ -143,10 +156,11 @@ decisions. EarthCARE windows = ±1 h of 01:56 and 13:56 local time.
 |---|---|---|
 | base rate, own radar label | EarthCARE 17.7% (nadir), TRMM 41.1% (PR swath) | E12 comparison |
 | swath / radar-label positive rate | EarthCARE 2.23×, TRMM 1.54× | E12 comparison |
-| P6 AUC / capture@20% | EarthCARE 0.855 / 61.2%; TRMM 0.849 / 40.7% (oracle 48.7%) | E12 comparison |
-| Tier B retention at 20% (P6) | EarthCARE 78.5%, TRMM 79.3% | E12 comparison |
-| transfer loss, capture@20%, EarthCARE → TRMM | P6 1.2 points, P5 1.9 (nadir label, shared features); largest in either direction 2.5 | E12 transfer |
-| TRMM capture@20% in EarthCARE windows vs. other hours | P6 43.9% vs. 40.1%, gap 3.8 [0.8, 6.8] points (radar label); 3.0–3.9 for every model and label | E12 local time |
+| P6 AUC / capture@11min (oracle) | EarthCARE 0.855 / 33.2% (56.7%); TRMM 0.849 / 25.6% (30.9%) | E12 comparison |
+| share of in-band minutes the radar is on (P6) | EarthCARE 10.0%, TRMM 12.5%; half of EarthCARE's in-band minutes are in eclipse | E12 comparison |
+| Tier B retention, 11-minute battery (P6) | EarthCARE 82.8%, TRMM 77.8% | E12 comparison |
+| transfer loss, capture@11min, EarthCARE → TRMM | P6 1.7 points, P5 1.4 (nadir label, shared features); largest to TRMM in any setting 2.7, in either direction 3.4 | E12 transfer |
+| TRMM capture@11min in EarthCARE windows vs. other hours | P6 26.1% vs. 25.5%, gap 0.6 [−1.6, 2.7] points (radar label); −1.8 to +0.6 for every model and label, all intervals include zero | E12 local time |
 | EarthCARE windows' share of local hours / of TRMM rain amount | 16.7% / 17.2% (land 17.3%, ocean 17.1%) | E12 diurnal |
 | TRMM rain-amount peak, local time | land 16:00, ocean 03:00 | E12 diurnal |
 

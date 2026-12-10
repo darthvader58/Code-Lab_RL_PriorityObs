@@ -6,7 +6,8 @@
    FY-3G* (preferred if all three missions are completed)
 2. *Can a Passive Imager Tell a Nadir Radar When to Fire? A Track-Wise Benchmark from EarthCARE
    Geometry and the GEOS-5 Nature Run* (fallback if the paper is EarthCARE-only)
-3. *Passive-Informed Duty Cycling of Spaceborne Precipitation Radars Across Three Mission Geometries*
+3. *Passive-Informed Gating of Battery-Limited Spaceborne Precipitation Radars Across Three Mission
+   Geometries*
 4. *What a Passive Sensor Can Tell a Radar: Budget-Constrained Gating Benchmarks Across EarthCARE,
    TRMM, and FY-3G*
 
@@ -15,7 +16,7 @@
 Autonomous spacecraft will need to decide onboard which Earth-science observations to prioritize as
 conditions below them change. Spaceborne cloud and precipitation radars are a clear case: they return
 information passive sensors cannot, but they are expensive to operate, and on power-limited future
-platforms a radar may only run for a fraction of each orbit. We ask what baseline skill static
+platforms a radar's battery may carry it for only part of each orbit. We ask what baseline skill static
 policies achieve in prioritizing when to activate a spacecraft's radar using only its passive sensors,
 and how its orbit and radar footprint shape that baseline. The passive sensors see only clouds, so
 the decision is detection prioritization: will the radar find precipitation now? We introduce three
@@ -29,18 +30,19 @@ months of the 7 km GEOS-5 Nature Run, matched by time of day and season. Each mi
 evaluated separately. We show that scoring EarthCARE's nadir radar against imager-swath truth more
 than doubles the positive class (13.7% to 30.0% of minutes at ≥ 1 mm/hr), against 1.5× for TRMM's
 scanning radar. Under a leakage-free, time-blocked split, a passive-driven
-prioritization policy captures 66% of rainy minutes on EarthCARE (AUC 0.89), 43% on TRMM (AUC 0.82–0.85,
-where rain fills 41% of minutes and even an oracle reaches only 49%), and [TO RUN]% on FY-3G at a 20%
-duty cycle, against 28% for geometry-only gating on EarthCARE and 20% for random gating. On EarthCARE,
-night-capable inputs retain 89% of that skill. Comparing the missions shows how
+prioritization policy on a battery that recharges only in sunlight, and so sustains about 11 radar
+minutes per 92-minute orbit, captures 49% of rainy minutes on EarthCARE (AUC 0.89), 26% on TRMM (AUC
+0.85, where rain fills 41% of minutes and even an oracle reaches only 31%), and [TO RUN]% on FY-3G,
+against 16–17% for geometry-only gating on EarthCARE and 12% for random gating. On EarthCARE,
+night-capable inputs retain 84% of that skill. Comparing the missions shows how
 orbit local-time and latitude sampling and radar geometry shape achievable gating skill; a policy
-trained on EarthCARE's two local times loses at most 2.5 points on TRMM [FY-3G TO RUN]. The three benchmarks fix the label, split, metric, and
+trained on EarthCARE's two local times loses at most 2.7 points on TRMM [FY-3G TO RUN]. The three benchmarks fix the label, split, metric, and
 baseline that a sequential reinforcement-learning policy for each mission must beat, as a step toward
 autonomous prioritization of Earth-science observations. Datasets and code are released at [DOI].
 
 ## Keywords
 
-onboard autonomy; autonomous observation prioritization; dynamic targeting; spaceborne radar; EarthCARE; TRMM; FY-3G; duty cycling;
+onboard autonomy; autonomous observation prioritization; dynamic targeting; spaceborne radar; EarthCARE; TRMM; FY-3G; energy-limited operation;
 precipitation; observing system simulation; benchmark dataset; machine learning
 
 ## Plain-language summary (needed for AGU/EGU-style venues; ~110 words)

@@ -32,8 +32,8 @@ constrained or flight-representative hardware, such as a Raspberry Pi–class bo
 processor. The onboard claim above is an estimate from operation counts; a real-life use case needs
 that measurement (future work 7).
 
-LightGBM's extra 6.1 capture points over logistic regression cost 320× the model size; the MLP gets
-within 1.4 points of LightGBM at 1/8 of its size.
+LightGBM's extra 5.4 capture points over logistic regression cost 320× the model size; the MLP gets
+within 0.4 points of LightGBM at 1/8 of its size.
 
 **Claim for the paper:** running the policy is not the bottleneck. The bottleneck is the inputs.
 
@@ -68,23 +68,23 @@ The switched policy is the realistic onboard configuration.
 
 ## 6.5 Result (EarthCARE, E5)
 
-**Skill retention** = capture@d (tier, switched day/night) ÷ capture@d (Tier A, switched), at 20%
-duty with LightGBM:
+**Skill retention** = capture (tier, switched day/night) ÷ capture (Tier A, switched), on the
+11-minute battery with LightGBM. The day and night columns are radars run only in that half of the
+orbit: each spends the whole orbit's charge there (about 25% of its minutes), so they are not comparable with
+the switched column.
 
-| tier | day capture@20% | night capture@20% | switched capture@20% | retention vs. A |
+| tier | day only | night only | switched | retention vs. A |
 |---|---|---|---|---|
-| A (full) | 67.6% | n/a (`tautot` invalid) | 58.5% | 100% |
-| A − τ | 55.1% | 49.8% | 52.1% | 89.2% |
-| B (cheap) | 55.9% | 49.8% | 52.7% | 90.2% |
-| C (geometry) | 33.2% | 33.1% | 33.2% | 56.7% |
+| A (full) | 75.9% | n/a (`tautot` invalid) | 40.2% | 100% |
+| A − τ | 51.5% | 55.3% | 33.6% | 83.7% |
+| B (cheap) | 46.1% | 53.3% | 32.0% | 79.7% |
+| C (geometry) | 37.4% | 38.3% | 21.7% | 53.9% |
 
-(The switched values are lower than the day-only ones because night minutes have no optical depth.)
-
-**Finding:** Tier B retains 90% of Tier A's switched capture, and at night it matches the richer
-A − τ tier exactly (49.8%). Useful radar gating on EarthCARE therefore does **not** require onboard
+**Finding:** Tier B retains 80% of Tier A's switched capture, and at night it comes within 2.0 points of
+the richer A − τ tier. Useful radar gating on EarthCARE therefore does **not** require onboard
 cloud retrievals: thermal-infrared-like quantities plus orbit geometry and a model of 3 kB – 1 MB are
-enough. Optical depth adds ~12 points by day (67.6% vs. 55.9%), so a daytime optical-depth retrieval
-is worth having but not required. Geometry alone (Tier C) keeps only 57%, so the passive sensor
+enough. Optical depth adds 24 points by day (75.9% vs. 51.5%), so a daytime optical-depth retrieval
+is well worth having. Geometry alone (Tier C) keeps only 54%, so the passive sensor
 contributes most of the skill.
 
 ## 6.6 Latency budget (one paragraph in the paper)

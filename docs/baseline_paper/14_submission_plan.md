@@ -55,7 +55,7 @@ and FY-3G as future work in §8.3. The rest of the paper is unchanged.
 5. Write §10 from the template.
 6. Verify every reference in `09_references.md` from the original source; re-run the literature
    search for the gap statement in §2.7.
-7. Name one target mission with a verified power/duty-cycle figure (§1.1, objection O2).
+7. Name one target mission with a verified radar power figure (§1.1, objection O2).
 8. Release: tag the code, deposit each mission's parquet, its TLE set, code, and
    `column_registry.yaml` on Zenodo, cite the DOI.
 9. Advisor review of the full draft; agree on authorship and acknowledgements (FURI funding, data

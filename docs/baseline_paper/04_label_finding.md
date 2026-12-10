@@ -55,8 +55,8 @@ maximum over cells in the VIRS or MERSI-RM swath, with the nadir line as a third
 `missions/trmm/results/e4_label_geometry.csv`): positive rates at ≥ 1 mm/hr are 41.6% in the PR swath,
 63.9% in the VIRS swath and 14.9% on the nadir line, so swath labelling inflates the class **1.54×**
 against EarthCARE's 2.2×. For the gradient-boosting gate trained on the PR-swath label, scoring
-against the VIRS swath raises precision@20% from 80.4% to 96.4% and lowers capture@20% from 40.7% to
-31.8%; ranking barely moves (AUC 0.849 vs. 0.894). The direction is the same as on EarthCARE, the size
+against the VIRS swath raises precision from 84.4% to 97.5% and lowers capture from 25.6% to
+19.2% on the 11-minute battery (§5.3); ranking barely moves (AUC 0.849 vs. 0.894). The direction is the same as on EarthCARE, the size
 smaller, because the PR scans 30% of the VIRS swath instead of one model cell.
 
 **FY-3G** [TO RUN]: the PMR covers ~30% of the MERSI-RM swath, so an inflation close to TRMM's is
@@ -64,21 +64,21 @@ expected.
 
 ## 4.5 Effect on policy evaluation (E4, EarthCARE)
 
-LightGBM on Tier A, time-blocked test (Nov 2005 – Jan 2006), capture at 20% duty and AUC:
+LightGBM on Tier A, time-blocked test (Nov 2005 – Jan 2006), on the 11-minute battery:
 
-**Total precipitation (`prectot`)**, capture@20% / precision@20% / AUC:
+**Total precipitation (`prectot`)**, capture / precision / AUC:
 
 | trained on ↓ / scored on → | nadir (what the radar measures) | swath |
 |---|---|---|
-| **nadir** | **66.4% / 44.7% / 0.893** | 51.1% / 75.0% / 0.897 |
-| **swath** | 64.7% / 44.0% / 0.890 | 50.7% / 75.3% / 0.899 |
+| **nadir** | **48.9% / 52.1% / 0.893** | 34.7% / 80.8% / 0.897 |
+| **swath** | 48.0% / 51.0% / 0.890 | 35.0% / 81.1% / 0.899 |
 
 **Convective precipitation (`preccon`)**, same layout:
 
 | trained on ↓ / scored on → | nadir | swath |
 |---|---|---|
-| **nadir** | **98.8% / 5.9% / 0.957** | 97.1% / 25.5% / 0.962 |
-| **swath** | 99.1% / 5.9% / 0.959 | 97.7% / 25.7% / 0.965 |
+| **nadir** | **87.0% / 8.3% / 0.957** | 83.9% / 35.3% / 0.962 |
+| **swath** | 87.9% / 8.4% / 0.959 | 85.0% / 35.8% / 0.965 |
 
 Test-block positive rates: total 12.8% (nadir) vs. 27.9% (swath); convective 1.2% vs. 5.2%.
 54.2% of swath-rainy minutes and **77.3% of swath-convective minutes** have nothing at nadir.
@@ -86,22 +86,20 @@ Test-block positive rates: total 12.8% (nadir) vs. 27.9% (swath); convective 1.2
 Results:
 
 - **Ranking barely depends on the label.** AUC is 0.89–0.90 in all four cells, and a policy trained
-  on swath rain loses only 1.7 points of nadir capture against one trained on nadir rain. The
+  on swath rain loses only 0.9 points of nadir capture against one trained on nadir rain. The
   passive features point to the same scenes either way.
-- **The reported capture depends a lot on the label.** For the same 20% budget, scoring on the swath
-  label gives about 51% instead of 66%, because swath rain is 2.2× more common, so a 20% budget can
-  cover a smaller share of it. A swath-scored study would report a different, and not comparable,
+- **The reported capture depends a lot on the label.** On the same battery, scoring on the swath
+  label gives about 35% instead of 49%, because swath rain is 2.2× more common, so the same radar
+  minutes cover a smaller share of it. A swath-scored study would report a different, and not comparable,
   number from the one the radar would deliver. The headline numbers must use the radar's own
   footprint.
-- **What the swath label does inflate is precision.** With the radar on 20% of the time, 75.0% of
-  radar-on minutes contain swath rain but only 44.7% contain rain the radar can measure. A
-  swath-scored study would claim the radar finds something worth measuring on three quarters of its
-  on-time; in fact it does so on fewer than half.
+- **What the swath label does inflate is precision.** On the 11-minute battery, 80.8% of
+  radar-on minutes contain swath rain but only 52.1% contain rain the radar can measure. A
+  swath-scored study would claim the radar finds something worth measuring on four fifths of its
+  on-time; in fact it does so on about half.
 - **The effect is larger for convective precipitation.** The swath label inflates the convective
-  positive class 4.4× and its precision 4.3× (25.5% vs. 5.9%). Capture at 20% duty is not
-  informative here (97–99% in every cell), because convective minutes are rare enough (1.2–5.2%)
-  for a 20% budget to cover almost all of them; at a budget equal to the convective base rate the
-  nadir-trained policy catches 30.4% (E7). Ranking stays excellent either way (AUC 0.957–0.965).
+  positive class 4.4× and its precision 4.3× (35.3% vs. 8.3%). Capture is high in every cell
+  (84–88%), because convective minutes are rare (1.2–5.2%) and the battery can cover most of them. Ranking stays excellent either way (AUC 0.957–0.965).
 
 ## 4.6 Connection to the earlier clustering design
 
@@ -114,9 +112,9 @@ problems by scoring only the cells the radar could have sampled.
 
 Any targeting study for a nadir active sensor (radar or lidar) that uses imager-scale or gridded
 truth will overstate how often there is something to measure: on EarthCARE, 2.2× more rainy
-minutes and a precision of 75% instead of 45% at a 20% budget, and for convective precipitation 4.4×
-more minutes and a precision of 26% instead of 6%. Capture under a fixed budget moves the other way
-for total precipitation (51% vs. 66%), so swath-scored and footprint-scored numbers are not
+minutes and a precision of 81% instead of 52% on the 11-minute battery, and for convective precipitation 4.4×
+more minutes and a precision of 35% instead of 8%. Capture on a fixed battery moves the other way
+for total precipitation (35% vs. 49%), so swath-scored and footprint-scored numbers are not
 comparable in either direction. The fix is cheap — compute the label from the instrument footprint — and the
 dataset ships both labels so the effect can be reproduced.
 
