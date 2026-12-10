@@ -28,9 +28,10 @@ calendar time. The partial February 2006 period joins January 2006. For each hel
 3. Fit imputation medians, missing-indicator selection, scaling and models only on training rows.
    Keep the original architectures and fixed hyperparameters. The MLP's existing internal early
    stopping is confined to training months; it is not an independent month-held-out calibration.
-4. Calibrate gates on **training-month score quantiles**, matching the original E2, without
-   held-out labels or scores. This is in-sample calibration, not an inner validation split. Its
-   possible optimism and poor budget transfer are measured through realized held-out duty.
+4. Set each gate's threshold on the **training months**: the strictest one that still spends the
+   battery (§5.4), without held-out labels or scores. This is in-sample calibration, not an inner
+   validation split. The battery is enforced on the held-out month whatever the threshold, so poor
+   calibration shows up as lost capture, never as extra radar time.
 5. Evaluate each month separately. Report equal-weight monthly mean, sample standard deviation,
    minimum and maximum. Do not substitute a pooled score for the per-month results.
 
@@ -39,27 +40,27 @@ used to tune a deployable policy. All other policies use training-side threshold
 
 ## Experiment definitions and output files
 
-Outputs are under `missions/<mission>/results/seasonal_lomo/`; historical CSVs in the parent
-`results/` directory remain unchanged. Each fold also has its own directory and completion hash
+Outputs are under `missions/<mission>/results/seasonal_lomo/`; the chronological results are in the parent
+`results/` directory. Each fold also has its own directory and completion hash
 manifest. `run_meta.json` records dataset SHA-256, seed, code hashes, versions, fold definitions,
 threshold source and run settings. Standard score tables record mission, policy, held-out month,
-training months, sample counts, base rate, nominal budget, realized duty, threshold, AUC, average
-precision, event capture, mass capture and precision.
+training months, sample counts, base rate, battery budget (radar minutes per orbit), minutes
+actually used, duty, threshold, AUC, average precision, event capture, mass capture and precision.
 
 | ID | seasonal analysis | output |
 |---|---|---|
-| E1 | Keep the historical random-versus-time-blocked comparison. Interpret it as affected by both short-range dependence and seasonal shift. | parent `e1_split.csv` |
-| E2 | P1 random, P2 geometry LR, P3 latitude band, P4 single threshold, P5 LR, P6 LightGBM, P7 MLP, P8 oracle; every month and fixed budgets 5, 10, 13, 20, 30, 50%, plus training-base-rate budget. | `e2_monthly.csv`, `e2_summary.csv` |
-| E3 | Independent capture-versus-nominal-budget curves for every month and policy. Read together with realized duty. | `e3_capture_curves.csv` |
+| E1 | Keep the random-versus-time-blocked comparison, on AUC and average precision only: a random 30% of minutes is not an orbit, so a battery means nothing on it. Interpret it as affected by both short-range dependence and seasonal shift. | parent `e1_split.csv` |
+| E2 | P1 random, P2 geometry LR, P3 latitude band, P4 single threshold, P5 LR, P6 LightGBM, P7 MLP, P8 oracle; every month, on the 11-, 18- and 23-minute batteries. | `e2_monthly.csv`, `e2_summary.csv` |
+| E3 | Capture against radar minutes per orbit for every month and policy. | `e3_capture_curves.csv` |
 | E4 | Repeat total and convective precipitation train-label × score-label grids on common valid rows in each fold, using the original mission geometries. Geometry-specific mass metrics weight by the scored precipitation column, as in the historical E4. | `e4_label_geometry.csv` and summary |
-| E5 | Repeat feature tiers, day/night and switched policies within each fold. Optical-depth tiers are explicitly unavailable at night; do not invent night inputs. Day/night thresholds use their respective training subsets. Switched policies use one training-fold threshold. | `e5_tiers.csv` and summary |
-| E6 | Latitude and land/ocean/mixed strata, using P6's **global training-fold threshold**. No stratum-specific retuning. Mass capture uses each mission's primary mass column. | `e6_strata.csv` and summary |
-| E7 | Refit LR and LightGBM for 0.1, 1, 5 mm/hr, convective 1 mm/hr and strict training-median labels; report fixed budgets and the training-label-base-rate budget. Thresholds use training-side data only. Sensitivity mass capture weights the corresponding target column, matching the original E7 computation; primary E2/E3 mass capture retains the mission mass column. | `e7_label_sensitivity.csv`; summary at nominal 20% |
+| E5 | Repeat feature tiers, day/night and switched policies within each fold. Optical-depth tiers are explicitly unavailable at night; do not invent night inputs. Day-only and night-only gates run the radar in that half of the orbit only; the battery still charges whenever it is sunlit, so each half can spend the whole orbit's charge. Switched policies use one training-fold threshold. | `e5_tiers.csv` and summary |
+| E6 | Latitude and land/ocean/mixed strata, from **one battery run over whole orbits** with P6's global threshold, split afterwards. No stratum gets its own battery or threshold. Mass capture uses each mission's primary mass column. | `e6_strata.csv` and summary |
+| E7 | Refit LR and LightGBM for 0.1, 1, 5 mm/hr, convective 1 mm/hr and strict training-median labels, on the same batteries. Thresholds use training-side data only. Sensitivity mass capture weights the corresponding target column, matching the original E7 computation; primary E2/E3 mass capture retains the mission mass column. | `e7_label_sensitivity.csv`; summary at 11 minutes |
 | E8 | Per-fold training, held-out and buffered row counts; feature missingness/availability, invalid targets and training missing-indicator eligibility. | `e8_missing_data.csv` |
 | E9 | Retain original parameter, operation, serialized-size and inference-time measurements. Seasonal refitting does not warrant a duplicate architecture-cost analysis. | parent `e9_policy_cost.csv` |
-| E10 | At least 1,000 whole-G5NR-day bootstrap draws **within each held-out month**, using fixed gates. Shared draws provide paired P6-minus-other comparisons, with P6 prespecified. Report AUC, AP, capture, mass capture, precision and duty. | `e10_bootstrap.csv`, paired and summary files |
+| E10 | At least 1,000 whole-G5NR-day bootstrap draws **within each held-out month**, with each policy's radar on/off record fixed. Shared draws provide paired P6-minus-other comparisons, with P6 prespecified. Report AUC, AP, capture, mass capture, precision and duty. | `e10_bootstrap.csv`, paired and summary files |
 | E11 | P6 prespecified for permutation importance; repeat in every held-out month. Single-feature ranking direction is chosen using training AUC, then frozen for held-out AUC/AP. Report monthly importance and its mean/SD/min/max. | `e11_permutation_importance.csv`, `e11_single_feature_auc.csv` and summaries |
-| E12 | Match held-out weather months and restrict fitting/calibration/testing to the common latitude domain, `|lat| <= 35.2°`. Fit mission-specific policies separately. Cross-mission transfer uses shared features and target-side other-seven-month **unlabeled** calibration scores. Report own-label and common-nadir comparisons separately. Local-time strata keep the global fold threshold. | `missions/comparison/results/seasonal_lomo/` |
+| E12 | Match held-out weather months and restrict fitting/calibration/testing to the common latitude domain, `|lat| <= 35.2°`. Fit mission-specific policies separately. Cross-mission transfer uses shared features and target-side other-seven-month **unlabeled** calibration scores. Report own-label and common-nadir comparisons separately. The battery clock also stops outside that latitude domain; half of EarthCARE's minutes there are in eclipse, so it gets less radar time than TRMM. Local-time strata split one battery run. | `missions/comparison/results/seasonal_lomo/` |
 
 Undefined metrics (e.g. AUC with one class, precision with no firings) remain missing rather than
 being replaced with an artificial success or failure. Non-fittable training variants record a
@@ -93,7 +94,7 @@ completed-fold file hashes. Use a new `--out` directory for a changed protocol o
 outputs are explicitly marked and cannot be rendered as paper figures. Running this protocol
 requires no new extraction, enrichment, or changes to the datasets.
 
-The old `e2_lomo` function remains a compatibility view for reproducing the original P5–P7 table;
+The old `e2_lomo` function remains a compatibility view of the P5–P7 table;
 it uses the central fold implementation. The new E2/E3 runner evaluates all P1–P8 from the same
 folds and predictions. Current numerical evidence and captions are generated in
 [16_seasonal_results.md](16_seasonal_results.md), not typed into the manuscript by hand.

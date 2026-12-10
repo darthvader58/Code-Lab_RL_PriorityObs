@@ -28,6 +28,12 @@ source before citing it and convert to BibTeX in Overleaf.
 - ✓ **[ubotica_dt]** Ubotica press release on the JPL partnership (lookahead lead time 60–90 s in
   early experiments).
   https://www.ubotica.com/news/partnership-between-nasa-jpl-and-irish-space-ai-company-ubotica-unveils-breakthrough-research-in-dynamic-targeting-for-earth-observation
+- ✓ **[swope2021smices]** Swope, J., et al. SMICES (Smart Ice Cloud Sensing) radar-targeting
+  simulations, JPL. https://superintelligence.jpl.nasa.gov/public/documents/papers/SMICES-JAIS-Swope.pdf
+  — Key fact used: the radar is limited to 20% by vehicle power. Copy author list and venue from the paper.
+- ✓ **[candela2022dt]** Candela, A., et al. Dynamic targeting simulations, IGARSS 2022.
+  https://ai.jpl.nasa.gov/public/documents/papers/IGARSS-2022-Candela-DT.pdf
+  — Key fact used: "we defined a duty cycle of 20%", 5% of charge per measurement, 1% recharge.
 - ✓✓ **[chien2005eo1]** Chien, S., Sherwood, R., Tran, D., Cichy, B., Rabideau, G., Castaño, R.,
   Davies, A., Mandl, D., Frye, S., Trout, B., Shulman, S., Boyer, D. *Using Autonomy Flight Software
   to Improve Science Return on Earth Observing One.* Journal of Aerospace Computing, Information, and
@@ -53,6 +59,18 @@ source before citing it and convert to BibTeX in Overleaf.
 - ✓✓ **[peral2019raincube]** Peral, E., et al. *RainCube: the first ever radar measurements from a
   CubeSat in space.* Journal of Applied Remote Sensing, 13(3), 032504, 2019.
   doi:10.1117/1.JRS.13.032504 — mission ended 24 Dec 2020.
+- ✓ **[raincube_eoportal]** eoPortal, RainCube: radar on for one orbit in four.
+  https://www.eoportal.org/satellite-missions/raincube
+- ✓ **[cloudsat_battery]** CloudSat's sunlit-only radar operations after the 2011 battery failure
+  (title and authors to fill from the record). https://ntrs.nasa.gov/citations/20130009146
+- ✓ **[trmm_power]** TRMM power-system flight performance (title and authors to fill from the record):
+  14–16% battery use per eclipse. https://ntrs.nasa.gov/citations/19980236695
+- ✓ **[earthcare_eoportal]** eoPortal, EarthCARE: battery 324 Ah, power supply.
+  https://www.eoportal.org/satellite-missions/earthcare
+- ✓ **[earthcare_cpr_disclaimer]** ESA, EarthCARE CPR Level-1 product disclaimer (radar outages).
+  https://earthcarehandbook.earth.esa.int/documents/d/earthcare-data-handbook/earthcare-cpr-level-1-product-disclaimer
+- ✓ **[jaxa_cpr_suspension]** JAXA G-Portal, CPR suspension, October 2025.
+  https://gportal.jaxa.jp/gpr/notice/notice/view/1409
 - ✓✓ **[tanelli2023incus]** Tanelli, S., Haddad, Z. S., van den Heever, S. C., et al. *Investigation of
   Convective Updrafts (INCUS): status after phase A.* Proc. SPIE 12689, 1268904, 2023.
   doi:10.1117/12.2677734 — three smallsats, each with a RainCube-heritage Ka-band scanning radar;

@@ -9,12 +9,11 @@ LOMO trains on months on both sides of its test month, shares training data acro
 seven months rather than four. Differences from chronological results therefore confound season,
 training size and calibration; they are not a causal seasonal penalty.
 
-Training-score quantiles avoid held-out-label leakage but are in-sample calibration. Base rates,
-score thresholds, realized duty, missingness and feature importance can shift across months. A
-nominal duty target is not a hard on-orbit budget. Report each fold and its whole-day bootstrap
+Thresholds set on the training months avoid held-out-label leakage but are in-sample calibration.
+Base rates, score thresholds, missingness and feature importance can shift across months. Report each fold and its whole-day bootstrap
 interval separately; averages of interval endpoints are descriptive, not pooled confidence limits.
 EarthCARE and TRMM are evaluated separately under compatible folds, and their shared G5NR weather
-limits the independence of E12. Real-data, longer-period and hard-budget studies remain future work.
+limits the independence of E12. Real-data and longer-period studies remain future work.
 
 
 ## 8.1 Limitations (state each one in the paper)
@@ -32,11 +31,17 @@ limits the independence of E12. Real-data, longer-period and hard-budget studies
    a documented split inter-tropical convergence zone and a weaker-than-observed Hadley circulation
    [gelaro2015g5nr], which may affect where tropical precipitation, and therefore tropical gating
    skill, appears. This matters most for TRMM, whose coverage is entirely tropical and subtropical.
-4. **The budget is hypothetical.** The CPR, PR, and PMR all run(ran) continuously. The duty-cycle
-   budget models a future power- or data-limited radar, using these missions' geometry as testbeds.
-5. **Independent decisions.** Each decision is scored on its own. There is no battery state, no
-   switching cost, no warm-up time, and no use of radar-only features revealed after firing. These
-   are exactly what make the problem sequential, and they are deferred to the RL papers.
+4. **The battery is a scenario.** EarthCARE and TRMM had the power to run their radars almost
+   continuously, so the 11-minute battery describes a smaller future mission flying the same orbit,
+   not these satellites. Its 5%-per-minute cost and 1%-per-minute recharge come from JPL's
+   simulations, which chose them to give a 20% duty cycle for the SMICES concept; dropping recharge in eclipse is our own
+   step and may count eclipse twice if that 20% was already an orbit average. The 18- and 23-minute
+   cases bound this. Recharge is the same in every sunlit minute: array angle, battery ageing,
+   temperature and the rest of the spacecraft's load are not modelled (§5.3).
+5. **Policies that do not plan.** The battery limits every gate, but no policy here sees the charge
+   or looks ahead; each applies one threshold until the battery runs out. There is also no switching
+   cost, no warm-up time, and no use of radar-only features revealed after firing. Planning is
+   deferred to the RL papers.
 6. **Proxy forward view.** `lwtup_fore` is the next decision's swath mean, not a BBR footprint.
 7. **Three cases, not a general result.** Each mission is trained and validated separately, and the
    three can give different answers. Agreement across them supports a general conclusion; it does
@@ -78,14 +83,13 @@ limits the independence of E12. Real-data, longer-period and hard-budget studies
    cloud products), predict CPR-detected precipitation at nadir. An A-Train analogue (MODIS + CloudSat)
    would provide a multi-year second dataset. FY-3G's PMR and MERSI-RM are also collocated on one
    spacecraft; if their products are accessible, they would give a real-data scanning-radar case.
-2. **Sequential RL, one policy per mission.** Add a battery/energy state, a switching cost, and the
-   radar-conditional features revealed only after firing. Each mission's RL policy must beat that
-   mission's best baseline here at the same duty cycle; otherwise a thresholded classifier is
-   sufficient.
+2. **Sequential RL, one policy per mission.** Give the policy the state of charge and the time to the
+   next eclipse, then add a switching cost and the radar-conditional features revealed only after
+   firing. Each mission's RL policy must beat that mission's best baseline on the same battery;
+   otherwise a thresholded classifier is sufficient.
 3. **Finer cadence.** Precipitation decorrelates within one minute at nadir. A 10-second cadence
    would test whether faster gating helps.
-4. **A named target mission.** Re-run the budget analysis with the actual power and duty-cycle
-   constraints of a specific small-satellite radar, e.g., INCUS, whose scanning Ka-band radars are
+4. **A named target mission.** Re-run the battery with the actual power system of a specific small-satellite radar, e.g., INCUS, whose scanning Ka-band radars are
    closest to the TRMM and FY-3G cases.
 5. **Quantify the diurnal blind spot.** G5NR has weather every 30 min, so along EarthCARE's ground
    track, compare precipitation at the sampled times with precipitation at all hours. This gives the
@@ -122,7 +126,7 @@ Requirements common to all three:
 - Only passive measurements available before the decision may enter the policy's input. Radar
   measurements stay withheld until the action is scored.
 - Labels must follow each radar's own footprint and scanning geometry (Section 4).
-- Any energy, switching, or duty-cycle cost must be justified for that mission. Carrying a radar does
+- Any energy or switching cost must be justified for that mission, or labelled a scenario (§5.3). Carrying a radar does
   not mean rapid, policy-controlled switching is operationally supported.
 - The orbit must come from that mission's historical TLE set, matched to G5NR by UTC time of day and
   day of year.
@@ -138,4 +142,4 @@ submitted as EarthCARE-only, and the unfinished missions move to a follow-up pap
 > radar's observations on missions with different orbits, radar geometries, and passive sensors, and
 > report how much a static, passive-driven policy achieves on each. A sequential
 > reinforcement-learning policy is worth building only to the extent that it closes the remaining gap
-> to the oracle at the same budget, on that mission, using inputs the spacecraft can actually compute.
+> to the oracle on the same battery, on that mission, using inputs the spacecraft can actually compute.
