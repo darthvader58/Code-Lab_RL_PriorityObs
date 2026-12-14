@@ -97,7 +97,7 @@ orbit and 44% of a TRMM orbit, spending charge no battery would have.
 **Why these numbers.** They are a scenario, chosen as follows.
 
 - *5% and 1%* are the battery of JPL's smart-sensing simulations [candela2022dt], used for the
-  SMICES concept, a radar limited to 20% of the time by its vehicle's power [swope2021smices]. JPL
+  SMICES concept, a radar limited to 20% of the time by its vehicle's power [swope2024smices]. JPL
   chose the two values to produce that 20%, so they are one piece of evidence, not two. They were set
   per 2-second step; we keep the ratio and apply it per minute.
 - *No charging in eclipse* is our addition. JPL's model recharges at every step. A low-Earth orbit

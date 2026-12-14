@@ -24,7 +24,7 @@ against a dynamic-programming expert — outperform the best heuristic by 10.0% 
 [breitfeld2025learning]. DT has been demonstrated in flight on the CogniSAT-6 smallsat
 [dt2025cognisat6].
 
-The closest work to ours is inside this programme. SMICES [swope2021smices] is a JPL mission concept
+The closest work to ours is inside this programme. SMICES [swope2024smices] is a JPL mission concept
 in which a radiometer looks ahead and a steerable radar, power-limited to 20% of the time, measures the storms it
 finds. The simulations built on it give the radar a battery: in [candela2022dt] each 2-second
 measurement costs 5% of the charge and each step returns 1%, values chosen to produce that 20%. The learned policies

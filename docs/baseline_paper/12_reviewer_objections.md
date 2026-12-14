@@ -26,7 +26,7 @@ for advisor and conference questions.
 ### O1. "This is just dynamic targeting, which JPL has already done and flown."
 
 **Response:** The core idea is shared and we say so: onboard targeting, RL policies that manage a
-radar's battery, and a flight demonstration all exist [swope2021smices, breitfeld2025learning,
+radar's battery, and a flight demonstration all exist [swope2024smices, breitfeld2025learning,
 dt2025cognisat6]. Four things differ. Our radars are fixed and can only be switched on or off. The
 truth is rain in the radar's own footprint on three real missions' orbits. The battery does not
 charge in eclipse. And the same test is run across missions with different orbits and radars. We use
@@ -38,7 +38,7 @@ JPL's battery values so results can be related to theirs. **Where:** §2.2, §2.
 about 11% per eclipse with the radar on, and the radar observed about 96% of our window, so using its real
 limit would leave nothing to decide. The battery models a smaller mission on the same orbit. That
 limit is real elsewhere: RainCube ran its radar one orbit in four, and SMICES plans for 20%
-[raincube_eoportal, swope2021smices]. **Where:** §1.1, §5.3, Limitation 4.
+[raincube_eoportal, swope2024smices]. **Where:** §1.1, §5.3, Limitation 4.
 
 ### O2b. "Where does the 11-minute budget come from?"
 
