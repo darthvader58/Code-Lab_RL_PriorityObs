@@ -849,7 +849,7 @@ into `exports/` (not in git); the Cesium CZML files go to `cesium/` (see the exp
     nb.metadata = {"kernelspec": {"display_name": "trackwise-py", "language": "python", "name": "trackwise-py"},
                    "language_info": {"name": "python"}}
     from baselines.notebook_seasonal import attach
-    return attach(nb, m.name) if m.name in ("earthcare", "trmm") else nb
+    return attach(nb, m.name) if m.name in ("earthcare", "trmm", "fy3g") else nb
 
 
 def main():
