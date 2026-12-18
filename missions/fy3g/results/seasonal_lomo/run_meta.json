@@ -1,0 +1,203 @@
+{
+  "protocol": "seasonal_lomo_v2_battery",
+  "mission": "fy3g",
+  "dataset_hash": "f673f17da3bae38beff81bf2f89660d21d41e95f7b19e232d5cd4480db29de74",
+  "data": "/Users/shashwatraj/Desktop/FURI Spring 2025/Code-Lab_RL_PriorityObs/missions/fy3g/data/FY3G_trackwise_decisions.parquet",
+  "seed": 0,
+  "rows": 352800,
+  "full_dataset_rows": 352800,
+  "smoke": false,
+  "threshold_source": "training_months_strictest_threshold_that_spends_battery",
+  "n_boot": 1000,
+  "threads": 4,
+  "python": "3.12.15",
+  "numpy": "1.26.4",
+  "pandas": "2.2.2",
+  "sklearn": "1.6.1",
+  "lightgbm": "4.7.0",
+  "code_hashes": {
+    "battery.py": "1083ff0b2bc5bf287be20dde9d21b096ec389be080e5ea958e36042fa6c21d50",
+    "missions.py": "7592da1cc0bb36eae36e6beba9a16909cb7441c5a9d16b65b7afdd99b27d9f92",
+    "core.py": "07ae27351b570e7c08201d7d95d09fff4d84ea6b5f6e6cbeb07132c9f2421f1c",
+    "seasonal.py": "8ef7c1d770fe7c246f239269e40735983e32f254526a41b24849f1eda7718ede",
+    "experiments.py": "d420b20efcbc85aa0308f5da5800008e157d9a320e68a6de8f4f361f36ed95d8",
+    "run_seasonal.py": "c319376244c92585c6583df6db4918bb1482d3797d006dd913ab2589bb0a5e3b"
+  },
+  "label": "prectot_radar",
+  "label_threshold": 0.0002777777777777778,
+  "mass_column": "prectot_radar_mean",
+  "models": "unchanged P1-P7; P8 oracle reference only",
+  "preprocessing": "fit only on the seven training months, including MLP internal validation",
+  "e1": "preserved chronological leakage comparison: ../e1_split.csv",
+  "e9": "preserved architecture cost measurements: ../e9_policy_cost.csv",
+  "folds": [
+    {
+      "held_out_month": "2005-06",
+      "train_months": [
+        "2005-07",
+        "2005-08",
+        "2005-09",
+        "2005-10",
+        "2005-11",
+        "2005-12",
+        "2006-01"
+      ],
+      "n_train_before_label_filter": 310470,
+      "n_test_before_label_filter": 42240,
+      "n_buffer": 90,
+      "buffer_steps": [
+        802,
+        803,
+        2212,
+        2213
+      ]
+    },
+    {
+      "held_out_month": "2005-07",
+      "train_months": [
+        "2005-06",
+        "2005-08",
+        "2005-09",
+        "2005-10",
+        "2005-11",
+        "2005-12",
+        "2006-01"
+      ],
+      "n_train_before_label_filter": 308100,
+      "n_test_before_label_filter": 44580,
+      "n_buffer": 120,
+      "buffer_steps": [
+        2212,
+        2213,
+        3700,
+        3701
+      ]
+    },
+    {
+      "held_out_month": "2005-08",
+      "train_months": [
+        "2005-06",
+        "2005-07",
+        "2005-09",
+        "2005-10",
+        "2005-11",
+        "2005-12",
+        "2006-01"
+      ],
+      "n_train_before_label_filter": 308100,
+      "n_test_before_label_filter": 44580,
+      "n_buffer": 120,
+      "buffer_steps": [
+        3700,
+        3701,
+        5188,
+        5189
+      ]
+    },
+    {
+      "held_out_month": "2005-09",
+      "train_months": [
+        "2005-06",
+        "2005-07",
+        "2005-08",
+        "2005-10",
+        "2005-11",
+        "2005-12",
+        "2006-01"
+      ],
+      "n_train_before_label_filter": 309540,
+      "n_test_before_label_filter": 43140,
+      "n_buffer": 120,
+      "buffer_steps": [
+        5188,
+        5189,
+        6628,
+        6629
+      ]
+    },
+    {
+      "held_out_month": "2005-10",
+      "train_months": [
+        "2005-06",
+        "2005-07",
+        "2005-08",
+        "2005-09",
+        "2005-11",
+        "2005-12",
+        "2006-01"
+      ],
+      "n_train_before_label_filter": 308100,
+      "n_test_before_label_filter": 44580,
+      "n_buffer": 120,
+      "buffer_steps": [
+        6628,
+        6629,
+        8116,
+        8117
+      ]
+    },
+    {
+      "held_out_month": "2005-11",
+      "train_months": [
+        "2005-06",
+        "2005-07",
+        "2005-08",
+        "2005-09",
+        "2005-10",
+        "2005-12",
+        "2006-01"
+      ],
+      "n_train_before_label_filter": 309540,
+      "n_test_before_label_filter": 43140,
+      "n_buffer": 120,
+      "buffer_steps": [
+        8116,
+        8117,
+        9556,
+        9557
+      ]
+    },
+    {
+      "held_out_month": "2005-12",
+      "train_months": [
+        "2005-06",
+        "2005-07",
+        "2005-08",
+        "2005-09",
+        "2005-10",
+        "2005-11",
+        "2006-01"
+      ],
+      "n_train_before_label_filter": 308100,
+      "n_test_before_label_filter": 44580,
+      "n_buffer": 120,
+      "buffer_steps": [
+        9556,
+        9557,
+        11044,
+        11045
+      ]
+    },
+    {
+      "held_out_month": "2006-01",
+      "train_months": [
+        "2005-06",
+        "2005-07",
+        "2005-08",
+        "2005-09",
+        "2005-10",
+        "2005-11",
+        "2005-12"
+      ],
+      "n_train_before_label_filter": 307230,
+      "n_test_before_label_filter": 45480,
+      "n_buffer": 90,
+      "buffer_steps": [
+        11044,
+        11045,
+        12562,
+        12563
+      ]
+    }
+  ]
+}

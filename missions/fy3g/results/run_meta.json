@@ -1,0 +1,63 @@
+{
+  "mission": "fy3g",
+  "data": "/Users/shashwatraj/Desktop/FURI Spring 2025/Code-Lab_RL_PriorityObs/missions/fy3g/data/FY3G_trackwise_decisions.parquet",
+  "data_sha256": "f673f17da3bae38beff81bf2f89660d21d41e95f7b19e232d5cd4480db29de74",
+  "rows": 352800,
+  "seed": 0,
+  "experiments": [
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "e5",
+    "e6",
+    "e7",
+    "e8",
+    "e9",
+    "e10",
+    "e11"
+  ],
+  "python": "3.12.15",
+  "numpy": "1.26.4",
+  "pandas": "2.2.2",
+  "sklearn": "1.6.1",
+  "lightgbm": "4.7.0",
+  "label": "prectot_radar >= 0.000277778 kg m-2 s-1",
+  "battery_percent_per_radar_minute": {
+    "11": 5.0,
+    "18": 3.2,
+    "23": 2.5
+  },
+  "split": {
+    "train": [
+      "2005-06",
+      "2005-07",
+      "2005-08",
+      "2005-09"
+    ],
+    "val": [
+      "2005-10"
+    ],
+    "test": [
+      "2005-11",
+      "2005-12",
+      "2006-01",
+      "2006-02"
+    ]
+  },
+  "e4": {
+    "positive_rate": {
+      "prectot_radar": 0.4200224971878515,
+      "prectot_swath": 0.6313910761154856,
+      "prectot_nadir": 0.15835020622422197,
+      "preccon_radar": 0.09217847769028871,
+      "preccon_swath": 0.1777577802774653,
+      "preccon_nadir": 0.014810648668916385
+    },
+    "swath_pos_label_neg_share": {
+      "prectot": 0.334849636562307,
+      "preccon": 0.4815642929463382
+    }
+  },
+  "e11_best_policy": "P6 gradient boosting"
+}

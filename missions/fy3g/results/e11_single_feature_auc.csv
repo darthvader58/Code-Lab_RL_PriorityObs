@@ -1,0 +1,14 @@
+feature,auc,inverted
+tautot_mean,0.797407249467394,False
+tautot_max,0.7591362444190232,False
+cldtot_mean,0.6757611299692642,False
+lwtup_mean,0.6126132113631673,True
+cldtmp_mean,0.5925032451794205,True
+cos_lon,0.5702111789949216,True
+ocean_frac_nadir,0.561840161443704,False
+land_frac_nadir,0.5617471783295191,True
+sin_lon,0.5423799681676039,True
+sin_sh,0.5205888658546557,False
+solar_hour,0.5179756941977233,True
+cos_sh,0.5127287426554431,False
+lat,0.5113908745469046,False

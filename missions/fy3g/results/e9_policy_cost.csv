@@ -1,0 +1,5 @@
+policy,inputs,parameters,operations,serialized_bytes,wall_ms_per_decision_python
+P2 geometry LR,7,8,~7 multiply-adds + 1 sigmoid,2772,0.6607054208870977
+P5 logistic regression,12,14,~13 multiply-adds + 1 sigmoid,3168,0.6685493746772408
+P6 gradient boosting,12,18300,"~3226 comparisons (300 trees, mean depth 10.8)",1053899,0.5033202050253749
+P7 MLP,12,5121,~4992 multiply-adds,131051,0.6840572948567569
