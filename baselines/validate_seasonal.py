@@ -10,7 +10,7 @@ import pandas as pd
 
 from .battery import BUDGETS, MAIN
 from .core import load, seasonal_folds
-from .missions import EARTHCARE, TRMM, ROOT
+from .missions import EARTHCARE, TRMM, FY3G, ROOT
 from .run_baselines import sha256
 from .seasonal import THRESHOLD_SOURCE
 
@@ -25,14 +25,14 @@ def main():
         'train/test weather months and indices disjoint; both sides of boundary purged',
         'preprocessing isolation and threshold label-invariance tested by tests/test_seasonal.py',
         'no policy uses more energy than the held-out month sunlight plus one full battery',
-        'AUC and average precision unchanged from the pre-battery run: only the budget rule changed',
+        'AUC and average precision unchanged from the pre-battery run (EarthCARE, TRMM): only the budget rule changed',
         'global fold thresholds preserved for E6 strata',
         'seasonal P5-P7 scores match the chronological suite E2',
         'P8 marked as a truth-using reference, including bootstrap metadata',
         '1000 whole-day bootstrap draws within each held-out month',
         'dataset hashes and recorded code hashes match current source',
     ]}
-    for m in (EARTHCARE,TRMM):
+    for m in (EARTHCARE,TRMM,FY3G):
         res=m.results_dir/'seasonal_lomo'
         assert json.loads((res/'complete.json').read_text())['folds']==8
         meta=json.loads((res/'run_meta.json').read_text())
@@ -89,9 +89,12 @@ def main():
         assert boot.loc[boot.policy=='P8 oracle','threshold_source'].eq('oracle_held_out_truth_reference').all()
         assert boot.n_days.between(28,33).all()
         old=pd.read_csv(m.results_dir/'e2_leave_one_month_out.csv').set_index(['policy','held_out'])
-        replay=pd.read_csv(evidence/f'e2_original_replay_{m.name}.csv').set_index(['policy','held_out'])
-        replay_error=float((replay[['auc','ap']]-old[['auc','ap']]).abs().max().max())
-        assert replay_error<1e-3, replay_error
+        replay_path=evidence/f'e2_original_replay_{m.name}.csv'
+        replay_error=None                      # FY-3G was first run with the battery: nothing to replay
+        if replay_path.exists():
+            replay=pd.read_csv(replay_path).set_index(['policy','held_out'])
+            replay_error=float((replay[['auc','ap']]-old[['auc','ap']]).abs().max().max())
+            assert replay_error<1e-3, replay_error
         got=monthly[monthly.budget==MAIN]
         got=got[got.policy.str.startswith(('P5','P6','P7'))].set_index(['policy','held_out_month'])
         got.index.names=old.index.names

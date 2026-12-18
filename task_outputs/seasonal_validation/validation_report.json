@@ -46,6 +46,29 @@
         "capture": 0.0,
         "n_test": 0.0
       }
+    },
+    "fy3g": {
+      "dataset_hash": "f673f17da3bae38beff81bf2f89660d21d41e95f7b19e232d5cd4480db29de74",
+      "folds": [
+        "2005-06",
+        "2005-07",
+        "2005-08",
+        "2005-09",
+        "2005-10",
+        "2005-11",
+        "2005-12",
+        "2006-01"
+      ],
+      "monthly_rows": 192,
+      "policies": 8,
+      "bootstrap_draws_per_month": 1000,
+      "pre_battery_auc_ap_max_change": null,
+      "generalized_e2_max_errors": {
+        "auc": 0.0,
+        "average_precision": 0.0,
+        "capture": 0.0,
+        "n_test": 0.0
+      }
     }
   },
   "checks": [
@@ -53,7 +76,7 @@
     "train/test weather months and indices disjoint; both sides of boundary purged",
     "preprocessing isolation and threshold label-invariance tested by tests/test_seasonal.py",
     "no policy uses more energy than the held-out month sunlight plus one full battery",
-    "AUC and average precision unchanged from the pre-battery run: only the budget rule changed",
+    "AUC and average precision unchanged from the pre-battery run (EarthCARE, TRMM): only the budget rule changed",
     "global fold thresholds preserved for E6 strata",
     "seasonal P5-P7 scores match the chronological suite E2",
     "P8 marked as a truth-using reference, including bootstrap metadata",
