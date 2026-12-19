@@ -9,8 +9,8 @@ February tail), except explicitly labeled legacy E2 LOMO results. A fixed later-
 not establish all-season reliability.
 
 
-**Working title:** *Benchmarks for Autonomous Prioritization of Spaceborne Radar Observations:
-EarthCARE, TRMM, and FY-3G*
+**Title:** *Toward Autonomous Earth Observation: Passive-Guided Gating of Active Sensors Under a
+Limited Power Budget*
 
 **Research goal (the program):** Enable spacecraft to autonomously determine which Earth-science observations to prioritize as
 the observed environment changes, using reinforcement learning to make those decisions onboard under

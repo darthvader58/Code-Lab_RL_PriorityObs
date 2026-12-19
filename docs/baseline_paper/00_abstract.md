@@ -2,9 +2,12 @@
 
 ## Title
 
-*When to Fire a Spaceborne Radar: Track-Wise Gating Benchmarks* (used in the paper). The mission
-names are left to the abstract and keywords. A longer alternative that names the constraint:
-*When to Fire a Battery-Limited Spaceborne Radar: Track-Wise Gating Benchmarks*.
+*Toward Autonomous Earth Observation: Passive-Guided Gating of Active Sensors Under a Limited Power
+Budget* (used in the paper). The title leads with the purpose, autonomous Earth observation, and then
+names the problem: a passive sensor deciding when an active sensor operates, under a power limit.
+Mission names are left to the abstract and keywords. Shorter variants with the same framing:
+*Passive-Guided Gating of Active Sensors for Autonomous Earth Observation Under Limited Power*, or
+*Imager-Guided Prioritization of Satellite Radar Observations Under a Battery Budget*.
 
 ## Abstract
 
@@ -47,7 +50,7 @@ first and keep the gap, purpose and research question.
 
 ## Keywords
 
-onboard autonomy; autonomous observation prioritization; dynamic targeting; spaceborne radar; EarthCARE; TRMM; FY-3G; energy-limited operation;
+onboard autonomy; autonomous observation prioritization; dynamic targeting; satellite radar; active and passive remote sensing; EarthCARE; TRMM; FY-3G; energy-limited operation;
 precipitation; observing system simulation; benchmark dataset; machine learning
 
 ## Plain-language summary (needed for AGU/EGU-style venues; ~110 words)
