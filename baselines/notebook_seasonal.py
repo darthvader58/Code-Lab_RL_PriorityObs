@@ -88,7 +88,7 @@ display(Image(filename=str(SEASON_FIG / 'monthly_feature_importance.png')))
 def comparison_cells():
     cells=[nbf.v4.new_markdown_cell('''# Primary E12: matched seasonal folds
 
-EarthCARE and TRMM are evaluated separately on the same omitted G5NR weather month with all fitting,
+EarthCARE, TRMM and FY-3G are evaluated separately on the same omitted G5NR weather month with all fitting,
 calibration and testing restricted to `|lat| <= 35.2°`. Mission labels remain distinct. Transfer
 uses shared features and target-side other-seven-month unlabeled scores for threshold calibration.
 The battery clock stops outside that band;
