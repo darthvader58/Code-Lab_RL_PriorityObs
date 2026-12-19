@@ -53,6 +53,62 @@ source before citing it and convert to BibTeX in Overleaf.
   — Key facts used: CloudScout cloud-detection CNN on an Intel Movidius Myriad 2; launched
   3 Sept 2020.
 
+## Sequential decisions, reinforcement learning and safety (Future Work)
+
+Each entry below was checked online in December 2026 against the source named in its note.
+
+- ✓✓ **[mao2019input]** Mao, H., Venkatakrishnan, S. B., Schwarzkopf, M., Alizadeh, M. *Variance
+  Reduction for Reinforcement Learning in Input-Driven Environments.* International Conference on
+  Learning Representations (ICLR), 2019. arXiv:1807.02264. https://arxiv.org/abs/1807.02264
+  — Checked: ICLR 2019 virtual poster page (title, authors). Key fact used: input-dependent baselines
+  for policy gradients when an exogenous input process drives the dynamics.
+- ✓✓ **[dietterich2018exogenous]** Dietterich, T., Trimponias, G., Chen, Z. *Discovering and Removing
+  Exogenous State Variables and Rewards for Reinforcement Learning.* Proc. 35th ICML, PMLR 80,
+  1262–1270, 2018. https://proceedings.mlr.press/v80/dietterich18a.html
+  — Checked: PMLR page.
+- ✓✓ **[helmbold2000apple]** Helmbold, D. P., Littlestone, N., Long, P. M. *Apple Tasting.*
+  Information and Computation, 161(2), 85–139, 2000. doi:10.1006/inco.2000.2870
+  — Checked: Crossref record. Key fact used: online learning where the label is revealed only when
+  the learner accepts (here: fires the radar).
+- ✓✓ **[alshiekh2018shielding]** Alshiekh, M., Bloem, R., Ehlers, R., Könighofer, B., Niekum, S.,
+  Topcu, U. *Safe Reinforcement Learning via Shielding.* Proc. AAAI Conference on Artificial
+  Intelligence, 32(1), 2669–2678, 2018. doi:10.1609/aaai.v32i1.11797
+  — Checked: Crossref record (venue, volume, DOI); pages from the AAAI-18 listing (mlanthology).
+- ✓✓ **[garcia2015safe]** García, J., Fernández, F. *A Comprehensive Survey on Safe Reinforcement
+  Learning.* Journal of Machine Learning Research, 16(42), 1437–1480, 2015.
+  https://jmlr.org/papers/v16/garcia15a.html — Checked: JMLR page.
+- ✓✓ **[dulacarnold2021challenges]** Dulac-Arnold, G., Levine, N., Mankowitz, D. J., Li, J., Paduraru,
+  C., Gowal, S., Hester, T. *Challenges of Real-World Reinforcement Learning: Definitions, Benchmarks
+  and Analysis.* Machine Learning, 110(9), 2419–2468, 2021. doi:10.1007/s10994-021-05961-4
+  — Checked: Crossref record; the nine challenges (incl. constraints never violated, partial
+  observability/non-stationarity, low-latency actions, offline training from fixed logs,
+  explainability) checked in the arXiv text (2003.11881).
+- ✓✓ **[herrmann2023agile]** Herrmann, A., Schaub, H. *Reinforcement Learning for the Agile
+  Earth-Observing Satellite Scheduling Problem.* IEEE Transactions on Aerospace and Electronic
+  Systems, 59(5), 5235–5247, 2023. doi:10.1109/TAES.2023.3251307
+  — Checked: CU Boulder publication record. Cited only for the problem it addresses.
+- ✓✓ **[herrmann2023comparative]** Herrmann, A., Schaub, H. *A Comparative Analysis of Reinforcement
+  Learning Algorithms for Earth-Observing Satellite Scheduling.* Frontiers in Space Technologies, 4,
+  1263489, 2023. doi:10.3389/frspt.2023.1263489
+  — Checked: Frontiers article page and Crossref. Key facts used: battery, reaction-wheel and
+  data-storage constraints; A2C, DQN, PPO, shielded PPO and MCTS-Train compared; Basilisk-based
+  environments released as `bsk_rl`.
+- ✓✓ **[schulman2017ppo]** Schulman, J., Wolski, F., Dhariwal, P., Radford, A., Klimov, O. *Proximal
+  Policy Optimization Algorithms.* arXiv:1707.06347, 2017. — Checked: arXiv page.
+- ✓✓ **[ross2011dagger]** Ross, S., Gordon, G., Bagnell, D. *A Reduction of Imitation Learning and
+  Structured Prediction to No-Regret Online Learning.* Proc. 14th AISTATS, PMLR 15, 627–635, 2011.
+  — Checked: PMLR page.
+- ✓✓ **[achiam2017cpo]** Achiam, J., Held, D., Tamar, A., Abbeel, P. *Constrained Policy
+  Optimization.* Proc. 34th ICML, PMLR 70, 22–31, 2017. — Checked: PMLR page.
+- ✓✓ **[tessler2019rcpo]** Tessler, C., Mankowitz, D. J., Mannor, S. *Reward Constrained Policy
+  Optimization.* ICLR 2019. arXiv:1805.11074. — Checked: ICLR 2019 virtual poster page.
+- ✓✓ **[altman1999cmdp]** Altman, E. *Constrained Markov Decision Processes.* Chapman & Hall/CRC,
+  Stochastic Modeling Series, 1999. — Checked: Routledge (publisher) page.
+- ✓✓ **[huang2022masking]** Huang, S., Ontañón, S. *A Closer Look at Invalid Action Masking in Policy
+  Gradient Algorithms.* Proc. International FLAIRS Conference, 35, 2022.
+  doi:10.32473/flairs.v35i.130584 — Checked: Crossref record and arXiv:2006.14171. Key fact used:
+  the masked gradient is a valid policy gradient.
+
 ## Missions and instruments
 
 - ✓✓ **[illingworth2015earthcare]** Illingworth, A. J., et al. *The EarthCARE Satellite: The Next Step
