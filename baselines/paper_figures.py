@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from .battery import MAIN
+from .display_names import display
 from .missions import ROOT, get_mission
 
 # categorical slots in fixed order (dataviz reference palette, light mode); grey for references
@@ -26,8 +27,10 @@ INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 POLICY_COLOR = {"P2 geometry LR": SLOTS[0], "P3 latitude band": SLOTS[1],
                 "P4 single threshold": SLOTS[2], "P5 logistic regression": SLOTS[3],
                 "P6 gradient boosting": SLOTS[4], "P7 MLP": SLOTS[6]}
-TIER_NAME = {"A": "A (full)", "A_notau": "A − optical depth", "B": "B (cheap)",
-             "C": "C (geometry only)"}
+TIER_NAME = {"A": "Tier A (all inputs)", "A_notau": "Tier A − optical depth",
+             "B": "Tier B (infrared + geometry)", "C": "Tier C (geometry only)"}
+TIER_SHORT = {"A": "Tier A", "A_notau": r"Tier A$-\tau$", "B": "Tier B", "C": "Tier C"}
+
 
 plt.rcParams.update({
     "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "axes.titlesize": 10,
@@ -55,9 +58,9 @@ def fig_capture(res, out, log):
     fig, ax = plt.subplots(figsize=(6.2, 4.4))
     for name, g in c.groupby("policy", sort=False):
         if name in ("P1 random", "P8 oracle"):
-            ax.plot(g["minutes_per_orbit"], g["capture"], "--", color=REF, lw=1.2, label=name)
+            ax.plot(g["minutes_per_orbit"], g["capture"], "--", color=REF, lw=1.2, label=display(name))
         else:
-            ax.plot(g["minutes_per_orbit"], g["capture"], color=POLICY_COLOR[name], lw=2, label=name)
+            ax.plot(g["minutes_per_orbit"], g["capture"], color=POLICY_COLOR[name], lw=2, label=display(name))
     best = c[(c.policy == "P6 gradient boosting") & (c.budget == MAIN)].iloc[0]
     x = best.minutes_per_orbit
     ax.axvline(x, color=INK2, lw=0.8, ls=":")
@@ -161,7 +164,7 @@ def fig_tiers(res, out, log):
     ax = axes[0]
     for tier, g in n.groupby("tier", sort=False):
         ax.plot(g["duty"], g["capture"], color=colors[tier], lw=2, label=TIER_NAME[tier])
-    ax.plot([0, 1], [0, 1], "--", color=REF, lw=1.2, label="random")
+    ax.plot([0, 1], [0, 1], "--", color=REF, lw=1.2, label="random gating")
     ax.set(xlim=(0, 1), ylim=(0, 1.01), xlabel="share of night minutes the radar is on", ylabel="capture",
            title="(a) Night only: capture vs. radar time by tier")
     pct(ax), pct(ax, "x")
@@ -178,8 +181,8 @@ def fig_tiers(res, out, log):
             ax.text(i + (k - 1) * 0.27, (0 if np.isnan(v) else v) + 0.01,
                     "n/a" if np.isnan(v) else f"{v:.0%}", ha="center", va="bottom",
                     fontsize=7, color=INK)
-    ax.set_xticks(x, [TIER_NAME[s] for s in t.tier])
-    ax.set(ylim=(0, 0.8), title="(b) Capture on the 11-minute battery, LightGBM")
+    ax.set_xticks(x, [TIER_SHORT[s] for s in t.tier])
+    ax.set(ylim=(0, 0.8), title="(b) Capture on the 11-minute battery, gradient boosting")
     pct(ax)
     ax.legend(fontsize=7.5, loc="upper right", ncols=3)
     fig.tight_layout()
@@ -244,7 +247,7 @@ def fig_supplementary(m, res, out, log):
     ax = axes[0]
     ax.barh(p.feature, p.auc_drop_mean, xerr=p.auc_drop_std, color=SLOTS[0], height=0.65,
             error_kw=dict(ecolor=INK2, lw=0.8))
-    ax.set(title="(a) LightGBM permutation importance", xlabel="drop in test AUC when shuffled")
+    ax.set(title="(a) Gradient-boosting permutation importance", xlabel="drop in test AUC when shuffled")
     ax.grid(axis="y", visible=False)
     ax = axes[1]
     ax.barh(a.feature, a.auc - 0.5, left=0.5, color=SLOTS[0], height=0.65)
@@ -267,9 +270,9 @@ def fig_supplementary(m, res, out, log):
     for p, g in e2.groupby("policy", sort=False):
         c = POLICY_COLOR[p]
         ax.plot(range(len(g)), g.auc, "o-", color=c, lw=2, ms=6, mec="white", mew=1.2,
-                label=f"{p.split()[0]} leave-one-month-out")
+                label=f"{display(p)}, leave-one-month-out")
         ax.hlines(blocked[p], test[0] - 0.3, test[-1] + 0.3, color=c, lw=1.5, ls="--",
-                  label=f"{p.split()[0]} trained Jun–Sep only ({blocked[p]:.3f})")
+                  label=f"{display(p)}, trained Jun–Sep only ({blocked[p]:.3f})")
     ax.axvspan(test[0] - 0.5, test[-1] + 0.5, color=REF, alpha=0.08, lw=0)
     ax.set_xticks(range(len(months)), months)
     ax.set(ylim=(0.78, 0.93), ylabel="ROC-AUC", xlabel="held-out month",

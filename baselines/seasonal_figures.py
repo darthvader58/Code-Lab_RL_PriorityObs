@@ -8,6 +8,7 @@ import pandas as pd
 
 from .battery import MAIN
 from .missions import ROOT
+from .display_names import display, mission_title
 
 
 def render(mission, results=None, output=None):
@@ -32,17 +33,17 @@ def render(mission, results=None, output=None):
     for metric,title in [('auc','ROC-AUC'),('capture','Capture on the 11-minute battery')]:
         fig,ax=plt.subplots(figsize=(10,4.8),layout='constrained')
         for name,g in fixed.groupby('policy',sort=False):
-            ax.plot(g.held_out_month,g[metric],marker='o',ms=4,label=name,color=colors[name],
+            ax.plot(g.held_out_month,g[metric],marker='o',ms=4,label=display(name),color=colors[name],
                     linestyle='--' if name in ('P1 random','P8 oracle') else '-')
         ax.set(xlabel='Held-out G5NR weather month (Feb tail merged into Jan)',ylabel=title,
-               title=f'{mission.name.upper()} seasonal robustness — {title}',ylim=(0,1.03))
+               title=f'{mission_title(mission.name)} seasonal robustness — {title}',ylim=(0,1.03))
         ax.legend(bbox_to_anchor=(1.01,1),loc='upper left',fontsize=8)
         finish(fig,f'monthly_{metric}.png')
     fig,axes=plt.subplots(2,4,figsize=(15,8),sharex=True,sharey=True)
     fig.subplots_adjust(left=.06,right=.99,top=.96,bottom=.17,hspace=.18,wspace=.12)
     for ax,(month,g) in zip(axes.flat,curve.groupby('held_out_month',sort=True)):
         for name,p in g.groupby('policy',sort=False):
-            ax.plot(p.minutes_per_orbit,p.capture,label=name,color=colors[name],lw=1.4)
+            ax.plot(p.minutes_per_orbit,p.capture,label=display(name),color=colors[name],lw=1.4)
         ax.set(title=month,xlim=(0,60),ylim=(0,1.02))
     fig.supxlabel('Radar minutes per orbit',y=.09)
     fig.supylabel('Fraction of positive decisions captured')
@@ -54,7 +55,7 @@ def render(mission, results=None, output=None):
         if name=='P1 random':
             axes[0].plot(g.held_out_month,g.base_rate,'o-',color='black')
         if name!='P8 oracle':
-            axes[1].plot(g.held_out_month,g.minutes_per_orbit,'o-',label=name,color=colors[name],ms=3)
+            axes[1].plot(g.held_out_month,g.minutes_per_orbit,'o-',label=display(name),color=colors[name],ms=3)
     axes[0].set(title='Monthly radar-label base rate',ylabel='Positive fraction')
     axes[1].axhline(11.6,color='black',ls='--',lw=1)
     axes[1].set(title='Radar minutes used per orbit (dashed: 8-month average the battery sustains)',ylabel='Minutes per orbit')
@@ -70,10 +71,10 @@ def render(mission, results=None, output=None):
         ax.errorbar(x-.08,mean,yerr=[mean-learned[f'{metric}_min'],learned[f'{metric}_max']-mean],
                     fmt='o',capsize=3,label='Seasonal: mean and min–max of 8 months')
         ax.plot(x+.08,historical.loc[learned.policy,old_col],'s',label='Chronological: pooled later-season stress test')
-        ax.set_xticks(x,[p.split()[0] for p in learned.policy])
+        ax.set_xticks(x,[display(p) for p in learned.policy],rotation=20,ha='right')
         ax.set(ylabel=metric,title=metric.upper() if metric=='auc' else 'Capture on the 11-minute battery')
     axes[0].legend(fontsize=7,loc='lower left')
-    fig.suptitle(f'{mission.name.upper()}: different estimands and training sizes; difference is not a causal seasonal penalty')
+    fig.suptitle(f'{mission_title(mission.name)}: different estimands and training sizes; difference is not a causal seasonal penalty')
     finish(fig,'chronological_vs_seasonal.png')
     importance=pd.read_csv(res/'e11_permutation_importance.csv')
     piv=importance.pivot(index='feature',columns='held_out_month',values='auc_drop_mean')
@@ -81,7 +82,7 @@ def render(mission, results=None, output=None):
     im=ax.imshow(piv,aspect='auto',cmap='viridis')
     ax.set_xticks(range(len(piv.columns)),piv.columns,rotation=35)
     ax.set_yticks(range(len(piv.index)),piv.index)
-    ax.set_title(f'{mission.name.upper()}: P6 permutation AUC loss by held-out month')
+    ax.set_title(f'{mission_title(mission.name)}: gradient-boosting permutation AUC loss by held-out month')
     fig.colorbar(im,ax=ax,label='Held-out AUC decrease on permutation')
     finish(fig,'monthly_feature_importance.png')
     return out
