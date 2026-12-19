@@ -157,7 +157,7 @@ def write_report(missions, destination):
     table=pd.read_csv(comparison/'e12_comparison.csv')
     table=table[table.budget==MAIN]
     lines += ['', '## E12: matched seasonal comparison', '',
-              f"Both missions hold out the same G5NR weather month and restrict fitting, calibration and testing to |latitude| <= {cm['latitude_limit']} degrees. "
+              f"All three missions hold out the same G5NR weather month and restrict fitting, calibration and testing to |latitude| <= {cm['latitude_limit']} degrees. "
               'The battery clock also stops outside that band. EarthCARE gets less radar time there, because half of its low-latitude minutes are in eclipse; compare `realized_duty`. The primary labels remain mission-specific; these scores are not a common-footprint instrument contest. The same G5NR weather limits independence.', '',
               markdown_table(table[['mission','held_out_month','policy','base_rate','auc','average_precision','capture','mass_capture','realized_duty']]), '']
     transfer=pd.read_csv(comparison/'e12_transfer.csv')

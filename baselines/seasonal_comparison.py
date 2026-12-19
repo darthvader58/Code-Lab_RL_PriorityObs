@@ -10,7 +10,7 @@ from threadpoolctl import threadpool_limits
 from .battery import MAIN, reset_sun
 from .core import LearnedPolicy, fit_seasonal_policy, load, seasonal_folds
 from .experiments import label_fn
-from .missions import EARTHCARE, TRMM, GEOMETRY
+from .missions import EARTHCARE, FY3G, TRMM, GEOMETRY
 from .run_baselines import sha256
 from .seasonal import BUDGETS, CURVE, PROTOCOL, metadata, scored_rows, summarize
 
@@ -22,13 +22,13 @@ def run(out, *, smoke=False):
         raise ValueError('use a separate seasonal comparison directory')
     if out.exists() and any(out.iterdir()):
         raise ValueError(f'output already exists: {out}')
-    missions={m.name:m for m in (EARTHCARE,TRMM)}
+    missions={m.name:m for m in (EARTHCARE,TRMM,FY3G)}
     data={n:load(m.data_path,m) for n,m in missions.items()}
     hashes={n:sha256(m.data_path) for n,m in missions.items()}
     # Constant geographic comparison region; no held-out labels used to define it.
     latitude_limit=35.2
     folds={n:list(seasonal_folds(df)) for n,df in data.items()}
-    assert [f.held_out_month for f in folds['earthcare']] == [f.held_out_month for f in folds['trmm']]
+    assert all([f.held_out_month for f in folds[n]] == [f.held_out_month for f in folds['earthcare']] for n in folds)
     own,curves,transfer,local=[],[],[],[]
     with threadpool_limits(limits=2):
         for i in range(8):

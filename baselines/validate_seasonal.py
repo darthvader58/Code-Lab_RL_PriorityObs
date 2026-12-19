@@ -112,7 +112,7 @@ def main():
     c=pd.read_csv(comp/'e12_comparison.csv')
     assert c.groupby('mission').held_out_month.nunique().eq(8).all()
     assert c.latitude_limit.eq(35.2).all()
-    assert all(sha256(m.data_path)==cm['dataset_hashes'][m.name] for m in (EARTHCARE,TRMM))
+    assert all(sha256(m.data_path)==cm['dataset_hashes'][m.name] for m in (EARTHCARE,TRMM,FY3G))
     transfer=pd.read_csv(comp/'e12_transfer.csv')
     assert transfer.threshold_source.eq('target_other_seven_months_unlabeled_scores').all()
     report['comparison']={'matched_months':months,'latitude_limit':35.2,'rows':len(c),'transfer_rows':len(transfer)}

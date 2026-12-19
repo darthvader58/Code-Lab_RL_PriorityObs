@@ -2,7 +2,7 @@
 
     python -m baselines.compare_missions
 
-Reads the EarthCARE and TRMM datasets and writes the E12 tables (CSV) and run_meta.json to
+Reads the EarthCARE, TRMM and FY-3G datasets and writes the E12 tables (CSV) and run_meta.json to
 missions/comparison/results/ and Fig. 7 to docs/baseline_paper/figures/comparison/. Every comparison
 is restricted to the latitudes both missions sample (|lat| below TRMM's highest latitude), for
 training as well as testing, so the orbit is compared and not the climate zone. The battery clock
@@ -14,11 +14,12 @@ stops outside that band too, so each radar spends only the sunlight of its own i
   settings: "nadir" uses prectot_nadir >= 1 mm/hr on both sides, so only the sampling differs;
   "own radar" trains on the source mission's label and scores the target's (a deployed gate).
   Thresholds come from the target's unlabeled validation scores (the battery rule needs no labels).
-- e12_local_time: TRMM's own policy by local solar hour, and inside vs outside EarthCARE's two
-  sampling windows (±1 h of 01:56 and 13:56); the gate runs over whole orbits on one battery and the
-  result is then split by hour. EarthCARE's own policy for comparison.
-- e12_diurnal: TRMM's rain occurrence and amount by local hour, and the share of daily rain that
-  falls outside EarthCARE's windows (TRMM samples every hour almost equally).
+- e12_local_time: each all-hours mission's (TRMM, FY-3G) own policy by local solar hour, and inside
+  vs outside EarthCARE's two sampling windows (±1 h of 01:56 and 13:56); the gate runs over whole
+  orbits on one battery and the result is then split by hour. FY-3G repeats TRMM's test on a second,
+  independent orbit. EarthCARE's own policy for comparison.
+- e12_diurnal: rain occurrence and amount by local hour for TRMM and FY-3G, and the share of daily
+  rain that falls outside EarthCARE's windows (both sample every hour almost equally).
 """
 import argparse
 import hashlib
@@ -39,7 +40,7 @@ from .battery import BUDGETS, CURVE as COSTS, MAIN, reset_sun
 from .core import (SEED, LearnedPolicy, blocked_split, fires, gate_metrics, load, oracle_fires,
                    valid)
 from .experiments import label_fn
-from .missions import EARTHCARE, GEOMETRY, MM_PER_HR, ROOT, TRMM
+from .missions import EARTHCARE, FY3G, GEOMETRY, MM_PER_HR, ROOT, TRMM
 from .paper_figures import GRID, INK, INK2, REF, SLOTS, pct
 
 OUT = ROOT / "missions" / "comparison" / "results"
@@ -50,8 +51,9 @@ AT = f"@{MAIN}min"
 CURVE = tuple(COSTS)
 # the cloud proxies both imagers give (EarthCARE's Tier A without its forward view) + geometry
 SHARED = {"shared cloud + geometry": TRMM.tiers["A"], "geometry only (C)": GEOMETRY}
-MISSIONS = {"EarthCARE": EARTHCARE, "TRMM": TRMM}
-COLOR = {"EarthCARE": SLOTS[0], "TRMM": SLOTS[1]}
+MISSIONS = {"EarthCARE": EARTHCARE, "TRMM": TRMM, "FY-3G": FY3G}
+ALL_HOURS = ("TRMM", "FY-3G")              # precessing orbits: every local hour is sampled
+COLOR = {"EarthCARE": SLOTS[0], "TRMM": SLOTS[1], "FY-3G": SLOTS[6]}
 
 
 def in_ec_window(hour):
@@ -181,23 +183,24 @@ def window_gap(on, wt, y, day, n_boot=1000, seed=SEED):
 
 def e12_local_time(data):
     rows, gaps = [], []
-    m, df = data["TRMM"]
-    for label_name, col, mass in (("TRMM radar", m.label_col, m.mass_col),
-                                  ("nadir", "prectot_nadir", "prectot_nadir")):
-        b = blocks(df, m, [col])
-        lab = label_fn(col, MM_PER_HR)
-        ht = b["test"]["solar_hour"].to_numpy()
-        wt = in_ec_window(ht)
-        groups = [("EarthCARE windows", wt), ("other hours", ~wt), ("all hours", np.ones_like(wt))]
-        groups += [(f"hour {h:02d}", np.floor(ht) == h) for h in range(24)]
-        for model, kind in (("P5 logistic regression", "lr"), ("P6 gradient boosting", "lgbm")):
-            pol = LearnedPolicy(kind, m.tiers["A"]).fit(b["train"], lab(b["train"]))
-            rows += [{"mission": "TRMM", **r}
-                     for r in _by_group(pol, b, groups, lab, mass, label_name, model)]
-            gaps.append({"label": label_name, "model": model,
-                         **window_gap(fires(pol.score(b["val"]), b["val"], pol.score(b["test"]),
-                                            b["test"], MAIN),
-                                      wt, lab(b["test"]), b["test"]["g5_day"].to_numpy())})
+    for name in ALL_HOURS:
+        m, df = data[name]
+        for label_name, col, mass in ((f"{name} radar", m.label_col, m.mass_col),
+                                      ("nadir", "prectot_nadir", "prectot_nadir")):
+            b = blocks(df, m, [col])
+            lab = label_fn(col, MM_PER_HR)
+            ht = b["test"]["solar_hour"].to_numpy()
+            wt = in_ec_window(ht)
+            groups = [("EarthCARE windows", wt), ("other hours", ~wt), ("all hours", np.ones_like(wt))]
+            groups += [(f"hour {h:02d}", np.floor(ht) == h) for h in range(24)]
+            for model, kind in (("P5 logistic regression", "lr"), ("P6 gradient boosting", "lgbm")):
+                pol = LearnedPolicy(kind, m.tiers["A"]).fit(b["train"], lab(b["train"]))
+                rows += [{"mission": name, **r}
+                         for r in _by_group(pol, b, groups, lab, mass, label_name, model)]
+                gaps.append({"mission": name, "label": label_name, "model": model,
+                             **window_gap(fires(pol.score(b["val"]), b["val"], pol.score(b["test"]),
+                                                b["test"], MAIN),
+                                          wt, lab(b["test"]), b["test"]["g5_day"].to_numpy())})
     m, df = data["EarthCARE"]
     b = blocks(df, m, [m.label_col])
     lab = label_fn(m.label_col, m.threshold)
@@ -212,9 +215,17 @@ def e12_local_time(data):
 # ---- 4. diurnal cycle ------------------------------------------------------------------------
 
 def e12_diurnal(data):
-    """TRMM's rain by local hour over the whole window; hours are sampled almost equally, so hourly
-    means can be summed into a daily total."""
-    m, df = data["TRMM"]
+    """Rain by local hour over the whole window for each all-hours mission; hours are sampled almost
+    equally, so hourly means can be summed into a daily total."""
+    hourly, summary = [], []
+    for name in ALL_HOURS:
+        h_rows, s_rows = _diurnal_one(*data[name])
+        hourly += [{"mission": name, **r} for r in h_rows]
+        summary += [{"mission": name, **r} for r in s_rows]
+    return pd.DataFrame(hourly), pd.DataFrame(summary)
+
+
+def _diurnal_one(m, df):
     d = df[valid(df, m.label_col) & valid(df, "prectot_nadir") & valid(df, m.mass_col)].copy()
     d["hour"] = np.floor(d["solar_hour"]).astype(int)
     d["surface"] = np.where(d["land_frac_nadir"] >= 0.5, "land", "ocean")
@@ -236,7 +247,7 @@ def e12_diurnal(data):
                         "nadir_rain_in_windows": h.loc[w, "nadir_rain"].mean(),
                         "nadir_rain_other_hours": h.loc[~w, "nadir_rain"].mean(),
                         "peak_hour_rain_amount": int(h.loc[h["rain_amount"].idxmax(), "hour"])})
-    return pd.DataFrame(hourly), pd.DataFrame(summary)
+    return hourly, summary
 
 
 # ---- Fig. 7 ----------------------------------------------------------------------------------
@@ -265,18 +276,24 @@ def fig7(curves, local, hourly, path):
     ax = axes[1]
     t = local[(local.mission == "TRMM") & (local.model == "P6 gradient boosting")
               & local.group.str.startswith("hour")].copy()
+    lo_f = local.loc[(local.mission == "FY-3G") & local.group.str.startswith("hour"), "auc"].min()
     t["h"] = t.group.str[5:].astype(int) + 0.5
     shade_windows(ax)
     for (lname, c) in (("TRMM radar", COLOR["TRMM"]), ("nadir", SLOTS[2])):
         g = t[t.label == lname]
         ax.plot(g["h"], g["auc"], "-o", ms=3.5, color=c, lw=1.6,
                 label=f"TRMM, {'radar-swath' if lname == 'TRMM radar' else 'nadir'} label")
+    f = local[(local.mission == "FY-3G") & (local.model == "P6 gradient boosting")
+              & (local.label == "FY-3G radar") & local.group.str.startswith("hour")].copy()
+    if len(f):
+        ax.plot(f.group.str[5:].astype(int) + 0.5, f["auc"], "-s", ms=3, color=COLOR["FY-3G"],
+                lw=1.4, label="FY-3G, radar-swath label")
     ec = local[(local.mission == "EarthCARE") & (local.model == "P6 gradient boosting")]
     if len(ec):
         ax.hlines([ec["auc"].iloc[0]] * len(EC_NODES), [n - EC_HALF_WIDTH for n in EC_NODES],
                   [n + EC_HALF_WIDTH for n in EC_NODES], color=COLOR["EarthCARE"], lw=3,
                   label="EarthCARE, nadir label")
-    lo = min(t["auc"].min(), ec["auc"].min() if len(ec) else 1)
+    lo = min(t["auc"].min(), ec["auc"].min() if len(ec) else 1, lo_f if lo_f == lo_f else 1)
     ax.set(xlabel="local solar hour", ylabel="AUC (gradient boosting)", xlim=(0, 24),
            ylim=(lo - 0.025, None), xticks=range(0, 25, 3),
            title="b  Skill by local hour (EarthCARE windows shaded)")
@@ -285,15 +302,17 @@ def fig7(curves, local, hourly, path):
     ax = axes[2]
     h = hourly[hourly.surface.isin(["land", "ocean"])]
     shade_windows(ax)
-    for surf, c in (("land", SLOTS[3]), ("ocean", SLOTS[0])):
-        g = h[h.surface == surf]
-        ax.plot(g["hour"] + 0.5, g["nadir_rain"], "-o", ms=3.5, color=c, lw=1.6, label=surf)
+    for name, style in (("TRMM", "-o"), ("FY-3G", "--s")):
+        for surf, c in (("land", SLOTS[3]), ("ocean", SLOTS[0])):
+            g = h[(h.mission == name) & (h.surface == surf)]
+            ax.plot(g["hour"] + 0.5, g["nadir_rain"], style, ms=3, color=c, lw=1.5,
+                    label=f"{name} {surf}")
     ax.set(xlabel="local solar hour", ylabel="rain ≥ 1 mm/hr at nadir (share of minutes)",
            xlim=(0, 24), xticks=range(0, 25, 3), ylim=(0, None),
-           title="c  TRMM rain occurrence by local hour")
+           title="c  Rain occurrence by local hour, |lat| < 35°")
     ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.05))
     pct(ax)
-    ax.legend(fontsize=7.5)
+    ax.legend(fontsize=7, ncol=2)
     for a in axes:
         a.title.set_color(INK)
     fig.tight_layout()
