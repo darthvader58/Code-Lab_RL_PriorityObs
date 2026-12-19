@@ -24,6 +24,11 @@ row per minute of flight, whether or not anything is happening below.
   the per-second nadir points both use the TLE whose epoch is closest, so footprints and labels come
   from the same propagation. TATC's repeat-cycle shortcut is switched off.
 - One decision per minute; 60 one-second sub-satellite samples per decision.
+- **Decision location.** `lat`, `lon` (and so `solar_hour`) are the centroid of the minute's
+  passive-swath footprint, not the sub-satellite point. On EarthCARE, whose MSI swath is rolled
+  5.76°, the centroid lies a median 41 km from the mid-minute nadir point; where it is more than
+  100 km off (1.6% of decisions, near the poles and across ±180°) enrichment uses the nadir point.
+  Maximum nadir latitude from the TLE sets: EarthCARE 83.0°, TRMM 35.1°, FY-3G 50.15°.
 - 352,800 decisions per mission (11,760 G5NR steps × 30 decisions). The extractor retries failed
   downloads and saves a block only when complete, so the datasets have no gaps by construction.
 
@@ -94,8 +99,8 @@ Quality control and structure:
 - **Local-time sampling:** 82% of minutes fall within the six local hours around 14:00 and 02:00;
   other hours are reached only near the poles.
 
-Nadir precipitation decorrelates within a minute (the ground track moves ~7.5 km/s, so ~450 km or ~60
-model cells per decision), but consecutive decisions inside the same 30-minute weather step share
+Nadir precipitation decorrelates within a minute (consecutive decision locations are a median 437 km apart on EarthCARE, ~60
+model cells; 410 km on TRMM and 414 km on FY-3G), but consecutive decisions inside the same 30-minute weather step share
 one weather field. A random row-level split therefore places near-duplicate weather in train and
 test. This holds for every mission and is why Section 7 requires a time-blocked split. (For
 EarthCARE the effect on logistic regression turned out small: AUC 0.833 random vs. 0.837

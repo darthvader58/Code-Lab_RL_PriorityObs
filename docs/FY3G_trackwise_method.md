@@ -21,7 +21,7 @@ under the radar" label carry over unchanged, as they did from EarthCARE to TRMM.
 microwave brightness temperatures, so the microwave imager (MWRI-RM) is not used.
 
 It also fills the gap the first two missions leave together. EarthCARE samples all latitudes to
-±82° but only near 01:56 and 13:56 local time; TRMM samples every local time but only to ±35°.
+±83° but only near 01:56 and 13:56 local time; TRMM samples every local time but only to ±35°.
 FY-3G's 50° precessing orbit samples every local time to ±50°, so it adds the subtropics and
 lower mid-latitudes (35–50°) at all hours, where frontal precipitation dominates.
 
@@ -55,7 +55,7 @@ only would not change the label geometry.
 | label columns | `*_nadir`, `*_swath` | `*_radar`, `*_radar_mean`, `*_swath`, `*_nadir` | same as TRMM | §5 |
 | G5NR variables | 13 | 6 | **6**, same as TRMM | §6 |
 | `lwtup_fore` | yes | no | **no** | MERSI-RM is a cross-track scanner; no forward-looking sensor |
-| latitude range | ±82° | ±35.1° | **±50.2° nadir**, ~±55° MERSI-RM swath | orbit |
+| latitude range | ±83° | ±35.1° | **±50.2° nadir**, ~±55° MERSI-RM swath | orbit |
 | E6 latitude bands | 4 bands to polar | < 10°, 10–23.5°, ≥ 23.5° | **< 23.5°, 23.5–35°, ≥ 35°** | the ≥ 35° band is what FY-3G adds over TRMM |
 
 ## 4. Orbit and time alignment

@@ -105,7 +105,7 @@ The three missions pose this question under three different sampling geometries:
 | active sensor | CPR, 94 GHz cloud radar, **nadir only** | PR, 13.8 GHz, **cross-track scanning**, 247 km | PMR, Ku 13.6 + Ka 35.5 GHz, **cross-track scanning**, 303 km |
 | passive context used | MSI (visible/infrared): sees **clouds** | VIRS (visible/infrared): sees **clouds** (TMI not used) | MERSI-RM (visible/infrared): sees **clouds** (MWRI-RM not used) |
 | orbit | sun-synchronous, ~14:00 / ~02:00 local | 35°, precessing, all local times | 50°, precessing, all local times |
-| latitude coverage | near-global (±82°) | tropics and subtropics (±35°) | tropics to mid-latitudes (±50°) |
+| latitude coverage | near-global (±83°) | tropics and subtropics (±35°) | tropics to mid-latitudes (±50°) |
 | what it adds | all latitudes, two local times | all local times, tropics | all local times, to the mid-latitudes |
 | prioritization type | **detection**: is there precipitation under the radar? | **detection**: is there precipitation in the radar swath? | **detection**: is there precipitation in the radar swath? |
 

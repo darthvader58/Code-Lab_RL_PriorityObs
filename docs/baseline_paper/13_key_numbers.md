@@ -34,7 +34,7 @@ appears in E12.
 | radar swath | nadir only | 247 km (PR, post-boost) | 303 km (PMR, Ku/Ka) | trmm_instruments (verified), yang2025fy3g |
 | passive swath | MSI 150 km | VIRS 833 km | MERSI-RM 1000 km | trmm_instruments (verified), chen2024fy3g |
 | altitude in window | ~394 km | 398.5–400.6 km | 403–411 km (nominal 407) | TLE sets; yang2025fy3g |
-| TLEs / largest gap | 593 / 2 d 13.7 h | 380 / 3 d 0 h 23 min | 858 element sets at 823 distinct epochs / 7 d 23 h 37 min (across an orbit raise) | TLE sets |
+| TLE epochs / largest gap | 593 distinct epochs (618 element sets) / 2 d 13.7 h | 380 (397 element sets) / 3 d 0 h 23 min | 858 element sets at 823 distinct epochs / 7 d 23 h 37 min (across an orbit raise) | TLE sets |
 | decisions per dataset | 352,800 | 352,800 | 352,800 | 11,760 G5NR steps × 30 |
 
 ## EarthCARE dataset
@@ -46,7 +46,7 @@ appears in E12.
 | orbit time (`time` column) | 2025-06-01 15:00 – 2026-02-01 14:59 UTC | parquet |
 | distinct 30-min weather states | 11,760 | parquet |
 | weather offset from satellite time | 0–29 min (mean 14.5) | 803 + decision // 30 |
-| TLE set | 593 TLEs, epochs 2025-05-25 – 2026-02-08, largest gap 2 d 13.7 h | `missions/earthcare/tle/sat000059908.txt` |
+| TLE set | 618 element sets at 593 distinct epochs, 2025-05-25 – 2026-02-08, largest gap 2 d 13.7 h | `missions/earthcare/tle/sat000059908.txt` |
 | model resolution | 0.0625° (~7 km), 30 min | G5NR |
 | MSI roll / swath | 5.76° / 150 km | `extract_trackwise.py` |
 | footprint centroid to nadir | 36–49 km (1st–99th pct., median 41 km) | recomputed from the TLE-set orbit |

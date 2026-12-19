@@ -155,7 +155,7 @@ Decisions are consecutive, so every pair of rows `k` apart is `k` minutes apart.
 
 The precipitation series fall below 1/e by the first lag, showing weak
 precipitation persistence at one-minute spacing (the nadir point moves about
-450 km per minute). `tautot_mean` crosses the 1/e level between lags 2 and 3;
+440 km per minute on EarthCARE). `tautot_mean` crosses the 1/e level between lags 2 and 3;
 `cldtot_mean` behaves the same (lag-1 0.651) and `lwtup_mean` persists longest
 (lag-1 0.838, below 1/e after 6 minutes). This does not prove every sequential
 feature is useless; it does show that carrying a precipitation observation

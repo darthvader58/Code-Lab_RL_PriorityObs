@@ -27,7 +27,7 @@ precipitation radar beside passive sensors on one spacecraft:
 | radar | Precipitation Radar (PR), 13.8 GHz, cross-track scanning, **247 km swath**, 5.0 km resolution | NASA GES DISC (post-boost, Aug 2001 onward) |
 | passive imager | Visible and Infrared Scanner (VIRS), 5 channels (0.63, 1.6, 3.75, 10.8, 12 µm), **833 km swath**, 2.4 km resolution | NASA GES DISC (post-boost) |
 | microwave imager | TMI (not used: decision D4, VIRS only first) | — |
-| broadband radiometer | none in 2005: TRMM's CERES failed in 2000 | NASA LaRC CERES |
+| broadband radiometer | none in 2005: TRMM's CERES returned data only in Jan–Aug 1998 and Mar 2000 | NASA GPM, TRMM CERES page |
 
 Both swaths are centred on the ground track (no roll), unlike EarthCARE's MSI, which is rolled
 5.76° to one side. The values are the post-boost ones (TRMM was raised from 350 km to ~400 km in
@@ -45,7 +45,7 @@ August 2001); the pre-boost swaths (PR 215 km, VIRS 720 km) do not apply to 2005
 | label columns | `*_nadir` (label), `*_swath` | `*_radar` (label), `*_radar_mean`, `*_swath`, `*_nadir` | §4 |
 | G5NR variables | 13 | **6**: `tautot, cldtot, cldtmp, lwtup, prectot, preccon` | §5 |
 | `lwtup_fore` | yes (BBR fore view) | **no** | VIRS is a cross-track scanner and there was no working BBR-like sensor |
-| latitude range | ±82° | ±35.1° nadir, ~±37° PR swath | orbit |
+| latitude range | ±83° | ±35.1° nadir, ~±37° PR swath | orbit |
 | per-minute ground patch | MSI 150 × ~430 km | VIRS ~840 × ~430 km (features), PR ~249 × ~430 km (label) | measured, §6 |
 
 ## 3. Orbit and time alignment

@@ -121,7 +121,7 @@ work 5.
 
 ### O12. "Why three missions? Why not one model trained on all of them?"
 
-**Response:** The missions differ in orbit (sun-synchronous vs. precessing; ±82°, ±35° and ±50°
+**Response:** The missions differ in orbit (sun-synchronous vs. precessing; ±83°, ±35° and ±50°
 reach), radar geometry (nadir line vs. 247 or 303 km scanning swath), and base rate. One pooled model would
 have to drop to the features they share and would hide exactly these differences. Each mission is
 therefore a separate case with its own dataset, training, and validation; transfer between missions

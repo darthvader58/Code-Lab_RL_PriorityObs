@@ -40,7 +40,7 @@ in exactly the ways that should change how well a passive-informed gate can work
   (PMR) beside a visible/infrared imager (MERSI-RM) and a microwave imager (MWRI-RM), in a 50°
   precessing orbit that samples all local times from the tropics into the mid-latitudes.
 
-Together they sample every local time up to ±50° latitude, and two local times to ±82°. Studying all
+Together they sample every local time up to ±50° latitude, and two local times to ±83°. Studying all
 three separates two effects: when in the day and where a mission can look (orbit), and how much the
 radar sees compared with the passive sensor (nadir line vs. scanning swath). The passive context is
 held fixed in kind (visible/infrared on all three; the microwave imagers are not used), so the
