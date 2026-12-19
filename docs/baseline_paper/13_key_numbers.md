@@ -102,7 +102,8 @@ Reproduce with the snippet in `04_label_finding.md`.
 | sensitivity cases | 18 min (3.2% per radar minute), 23 min (2.5%) | 20% of the whole orbit; RainCube's one orbit in four |
 | P6 radar minutes used per orbit, test block: mean / 95th percentile / maximum | EarthCARE 11.1 / 18 / 24; TRMM 11.5 / 18 / 27; FY-3G 11.9 / 18 / 31 | E3 |
 | real battery use per eclipse with the radar always on | EarthCARE ~11% (calculated), TRMM 14–16% (measured) | earthcare_eoportal, trmm_power |
-| real radar observing time | EarthCARE ~96% of the window (estimate from outage notices); TRMM every orbit | earthcare_cpr_disclaimer, jaxa_cpr_suspension |
+| real radar observing time | EarthCARE ~96% of the window: outages of 3.1 d (23–26 Jun 2025) and 6.3 d (22–28 Oct 2025) remove 9.4 of 245 days (upper bound; minute-scale transmitter-off events not counted), i.e. ~89 of 92.5 min per orbit; TRMM every orbit | earthcare_cpr_disclaimer, jaxa_cpr_suspension |
+| old 20%-of-month rule, P6 Tier A, chronological test block: most radar minutes in one complete orbit | EarthCARE 33 of 93 (35%), TRMM 40 of 92 (43%), FY-3G 36 of 93 (39%); test duty 19.0% / 20.8% / 20.1% | threshold = 80th percentile of validation scores (recomputed 2026-12-19) |
 
 ## Historical EarthCARE chronological future-season stress test (Nov 2005 – Jan 2006; `missions/earthcare/results/`)
 

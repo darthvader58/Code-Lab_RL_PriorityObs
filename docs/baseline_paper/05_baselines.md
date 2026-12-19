@@ -91,8 +91,11 @@ budget follows the real sunlight of that orbit:
 We call this the **11-minute battery**. It renews with every orbit: one orbit of sunlight returns
 about 58% of the charge, and never more than a full battery (20 radar minutes) can be carried from
 one orbit to the next. A cap on the share of a whole month would not do this: a threshold that keeps
-the radar to 20% of a month's minutes still lets LightGBM run it for up to 36% of a single EarthCARE
-orbit and 44% of a TRMM orbit, spending charge no battery would have.
+the radar to 20% of a month's minutes still lets LightGBM run it for up to 33 of 93 minutes (35%) of a
+single EarthCARE orbit, 40 of 92 (43%) of a TRMM orbit and 36 of 93 (39%) of an FY-3G orbit, spending
+charge no battery would have. (Tier A gradient boosting fitted on the chronological training months,
+threshold at the 80th percentile of its validation scores, applied to the Nov–Jan test block; complete
+orbits only.)
 
 **Why these numbers.** They are a scenario, chosen as follows.
 
@@ -115,9 +118,9 @@ built to carry their radars:
 | radar power | ~300 W | 224 W | not published that we found |
 | battery | 324 Ah, ~9.4 kWh | two 50 Ah, ~2.75 kWh | not found |
 | battery used per eclipse, radar always on | ~11% (calculated) | 14–16% (measured) | not found |
-| radar observing time | ~96% of June 2025 – January 2026 (our estimate from outage notices) | every orbit; no published percentage | not found |
+| radar observing time | ~96% of June 2025 – January 2026: the two outages in the notices, 3.1 days (23–26 June 2025) and 6.3 days (22–28 October 2025), remove 9.4 of 245 days; minute-scale transmitter-off events are not counted, so this is an upper bound | every orbit; no published percentage | not found |
 
-Using the radars' real operating time as the budget would allow about 89 of EarthCARE's 92 minutes, leaving
+Using the radars' real operating time as the budget would allow about 89 of EarthCARE's 92.5 minutes (96% of the orbit), leaving
 the gate nothing to decide. The interruptions that do occur are faults, software updates and
 calibration commanded from the ground, not choices about which storm to measure. The benchmark
 borrows these missions' orbits, footprints and sunlight, and asks what a radar with a small battery
