@@ -19,6 +19,11 @@
       "path": "missions/trmm/data/TRMM_trackwise_decisions.parquet",
       "sha256": "fab9c8c7ebbd5fa79ca8220fd69c3b3c1d254e60407c89f09261d7591a7e9c01",
       "rows_in_band": 352800
+    },
+    "FY-3G": {
+      "path": "missions/fy3g/data/FY3G_trackwise_decisions.parquet",
+      "sha256": "f673f17da3bae38beff81bf2f89660d21d41e95f7b19e232d5cd4480db29de74",
+      "rows_in_band": 190089
     }
   },
   "python": "3.12.15",

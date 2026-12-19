@@ -95,7 +95,7 @@
       "2006-01"
     ],
     "latitude_limit": 35.2,
-    "rows": 192,
-    "transfer_rows": 256
+    "rows": 288,
+    "transfer_rows": 576
   }
 }

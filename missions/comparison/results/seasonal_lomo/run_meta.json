@@ -3,7 +3,8 @@
   "smoke": false,
   "dataset_hashes": {
     "earthcare": "9fe09a93c8b0640f73f23d8422f869573ca172c90c242a4536fdd08a3eb82424",
-    "trmm": "fab9c8c7ebbd5fa79ca8220fd69c3b3c1d254e60407c89f09261d7591a7e9c01"
+    "trmm": "fab9c8c7ebbd5fa79ca8220fd69c3b3c1d254e60407c89f09261d7591a7e9c01",
+    "fy3g": "f673f17da3bae38beff81bf2f89660d21d41e95f7b19e232d5cd4480db29de74"
   },
   "latitude_limit": 35.2,
   "seed": 0,
