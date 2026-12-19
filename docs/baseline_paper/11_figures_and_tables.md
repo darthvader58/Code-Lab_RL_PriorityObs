@@ -19,7 +19,7 @@ earthcare` into `figures/earthcare/` and shown in `15_earthcare_results.md`.
 
 | # | content | source | status |
 |---|---|---|---|
-| Fig. 1 | Concept, one panel per mission: passive swath and radar footprint (CPR nadir line; PR/PMR scanned swath), one-minute decision segments | schematic | ☐ draw |
+| Fig. 1 | Dataset construction: (a) one EarthCARE decision on the G5NR grid, plan view to scale (MSI swath, nadir cells, next decision); (b) sensor geometry across the track for all three missions; (c) one EarthCARE orbit replayed: snapshot read, eclipse, nadir rain, oracle radar minutes, battery charge | `baselines/dataset_schematic.py` | ✓ `figures/dataset_schematic.png` |
 | Fig. 2 | Map of decisions coloured by radar-footprint label, one panel per mission (shows TRMM's tropical band and EarthCARE's polar coverage) | new parquets | ◐ `fig2_rain_map.png` (EarthCARE; 5° cells, no coastlines) |
 | Fig. 3 | **Main result:** capture vs. radar minutes per orbit for all policies, with random and oracle | E3 | ◐ `fig3_capture_curves.png` (EarthCARE) |
 | Fig. 4 | Radar footprint vs. passive swath: positive-rate bars and capture gap, per mission | E4 | ◐ `fig4_label_geometry.png` (EarthCARE) |
