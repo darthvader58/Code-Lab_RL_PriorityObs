@@ -9,8 +9,8 @@ February tail), except explicitly labeled legacy E2 LOMO results. A fixed later-
 not establish all-season reliability.
 
 
-**Title:** *Toward Autonomous Earth Observation: Passive-Guided Gating of Active Sensors Under a
-Limited Power Budget*
+**Title:** *Towards Autonomous Earth Science Observations: Passive-Guided Gating Benchmarks of Active
+Sensors Under a Limited Power Budget*
 
 **Research goal (the program):** Enable spacecraft to autonomously determine which Earth-science observations to prioritize as
 the observed environment changes, using reinforcement learning to make those decisions onboard under

@@ -2,9 +2,10 @@
 
 ## Title
 
-*Toward Autonomous Earth Observation: Passive-Guided Gating of Active Sensors Under a Limited Power
-Budget* (used in the paper). The title leads with the purpose, autonomous Earth observation, and then
-names the problem: a passive sensor deciding when an active sensor operates, under a power limit.
+*Towards Autonomous Earth Science Observations: Passive-Guided Gating Benchmarks of Active Sensors
+Under a Limited Power Budget* (used in the paper). The title leads with the purpose, autonomous Earth
+science observations, then names the contribution, benchmarks for a passive sensor deciding when an
+active sensor operates, and the constraint, a limited power budget.
 Mission names are left to the abstract and keywords. Shorter variants with the same framing:
 *Passive-Guided Gating of Active Sensors for Autonomous Earth Observation Under Limited Power*, or
 *Imager-Guided Prioritization of Satellite Radar Observations Under a Battery Budget*.
