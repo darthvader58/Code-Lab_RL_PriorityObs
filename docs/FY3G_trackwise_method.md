@@ -5,7 +5,8 @@
 analysed in `missions/fy3g/FY3G_trackwise.ipynb`. Settings: `trackwise_missions.py` (`FY3G`) and
 `baselines/missions.py` (`FY3G`). Columns: `missions/fy3g/column_registry.yaml`.
 
-**Status (Oct 2026):** code complete and checked offline; the extraction has not been run yet.
+**Status (Dec 2026):** complete. Extracted 16–18 Dec 2026 (59 blocks, 352,800 decisions × 35
+columns, `missions/fy3g/data/enrich_report.json`); baselines, seasonal LOMO, notebook and E12 done.
 
 The method is the one described in [`EarthCare_trackwise_method.md`](./EarthCare_trackwise_method.md),
 with the scanning-radar labels introduced for TRMM in [`TRMM_trackwise_method.md`](./TRMM_trackwise_method.md).
