@@ -88,7 +88,7 @@ notebook), and E12 compares EarthCARE, TRMM and FY-3G (`missions/comparison/`).
 
 The program's goal is autonomous, onboard prioritization of Earth-science observations in a changing
 environment. This paper studies one concrete, measurable instance of it: when to activate a
-spacecraft's active radar. Spaceborne radars measure precipitation and cloud structure that passive
+spacecraft's active radar. Satellite radars measure precipitation and cloud structure that passive
 sensors cannot, but they are far more expensive to run. If a radar's battery carries it for only about
 11 minutes of each orbit, which moments should it prioritize? The decision has to be made onboard, once per
 minute, using only what the passive sensors on the same spacecraft observe at that moment, while the

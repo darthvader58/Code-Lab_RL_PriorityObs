@@ -17,7 +17,7 @@ enrichment, the same time-blocked split and metrics. This document lists only wh
 
 ## 1. The mission
 
-TRMM (Tropical Rainfall Measuring Mission, NORAD 25063, 1997–2015) carried the first spaceborne
+TRMM (Tropical Rainfall Measuring Mission, NORAD 25063, 1997–2015) carried the first satellite
 precipitation radar beside passive sensors on one spacecraft:
 
 | | value | source |

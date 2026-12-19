@@ -14,7 +14,7 @@ Reinforcement learning is a natural tool for such decisions, but it needs benchm
 environment, a decision, a measure of success, and a baseline to beat. This paper provides them for
 one concrete instance of the problem — when to activate a spacecraft's active radar.
 
-Spaceborne cloud and precipitation radars measure what passive sensors cannot: the vertical
+Satellite cloud and precipitation radars measure what passive sensors cannot: the vertical
 structure of cloud and precipitation. That capability is expensive. EarthCARE's Cloud Profiling Radar
 (CPR) draws roughly 300 W, comparable to the ATLID lidar (310 W), while its Multi-Spectral Imager
 (MSI) is a low-power passive instrument imaging a 150 km swath continuously.

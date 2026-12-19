@@ -45,9 +45,9 @@ easily at low decision rates.
 **Point to make:** the cost of the *policy* is negligible; the cost of the *features* (onboard cloud
 retrievals) is the real constraint. This motivates the feature tiers in Section 6.
 
-## 2.4 Spaceborne radars and their passive companions
+## 2.4 Satellite radars and their passive companions
 
-Two families of spaceborne radar matter here.
+Two families of satellite radar matter here.
 
 - **Nadir profiling radars.** CloudSat [stephens2002cloudsat] and EarthCARE
   [illingworth2015earthcare] carry nadir-only cloud radars whose footprint is a narrow line inside the

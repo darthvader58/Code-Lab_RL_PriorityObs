@@ -246,7 +246,7 @@ submitted as EarthCARE-only, and the unfinished missions move to a follow-up pap
 ## 8.4 Closing paragraph (draft)
 
 > Autonomous prioritization of Earth-science observations needs benchmarks before it needs
-> learners. These three benchmarks fix the label, split, and metric for prioritizing a spaceborne
+> learners. These three benchmarks fix the label, split, and metric for prioritizing a satellite
 > radar's observations on missions with different orbits, radar geometries, and passive sensors, and
 > report how much a static, passive-driven policy achieves on each. A sequential
 > reinforcement-learning policy is worth building only to the extent that it closes the remaining gap
