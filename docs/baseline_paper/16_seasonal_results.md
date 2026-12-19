@@ -468,9 +468,243 @@ Chronological stress test versus equal-weight seasonal mean and range; different
 P6 fixed in advance: held-out permutation importance by month.
 
 
+## FY3G
+
+Dataset SHA-256: `f673f17da3bae38beff81bf2f89660d21d41e95f7b19e232d5cd4480db29de74`; seed `0`; threshold source `training_months_strictest_threshold_that_spends_battery`. Source: `missions/fy3g/results/seasonal_lomo/`.
+
+### Per-month scores on the 11-minute battery
+
+| held_out_month | policy | n_test | base_rate | auc | average_precision | capture | mass_capture | precision | minutes_per_orbit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2005-06 | P1 random | 42240 | 0.4755 | 0.5055 | 0.4821 | 0.1298 | 0.1248 | 0.4822 | 11.8681 |
+| 2005-06 | P2 geometry LR | 42240 | 0.4755 | 0.5547 | 0.5104 | 0.1264 | 0.1329 | 0.4622 | 12.0022 |
+| 2005-06 | P3 latitude band | 42240 | 0.4755 | 0.5534 | 0.5387 | 0.1626 | 0.2060 | 0.6056 | 11.8330 |
+| 2005-06 | P4 single threshold | 42240 | 0.4755 | 0.6933 | 0.6318 | 0.1870 | 0.3089 | 0.6882 | 11.9824 |
+| 2005-06 | P5 logistic regression | 42240 | 0.4755 | 0.7813 | 0.7289 | 0.2152 | 0.3610 | 0.7957 | 11.9209 |
+| 2005-06 | P6 gradient boosting | 42240 | 0.4755 | 0.8546 | 0.8266 | 0.2420 | 0.4300 | 0.8962 | 11.9033 |
+| 2005-06 | P7 MLP | 42240 | 0.4755 | 0.8492 | 0.8214 | 0.2416 | 0.4287 | 0.8893 | 11.9736 |
+| 2005-06 | P8 oracle | 42240 | 0.4755 | 1.0000 | 1.0000 | 0.2736 | 0.2306 | 1.0000 | 12.0154 |
+| 2005-07 | P1 random | 44580 | 0.4727 | 0.5033 | 0.4758 | 0.1343 | 0.1384 | 0.4822 | 12.1954 |
+| 2005-07 | P2 geometry LR | 44580 | 0.4727 | 0.5549 | 0.5023 | 0.1456 | 0.1642 | 0.5291 | 12.0561 |
+| 2005-07 | P3 latitude band | 44580 | 0.4727 | 0.5640 | 0.5391 | 0.1642 | 0.2168 | 0.5983 | 12.0083 |
+| 2005-07 | P4 single threshold | 44580 | 0.4727 | 0.6964 | 0.6328 | 0.2013 | 0.3098 | 0.6951 | 12.6736 |
+| 2005-07 | P5 logistic regression | 44580 | 0.4727 | 0.7785 | 0.7192 | 0.2192 | 0.3724 | 0.7942 | 12.0790 |
+| 2005-07 | P6 gradient boosting | 44580 | 0.4727 | 0.8501 | 0.8209 | 0.2461 | 0.4430 | 0.8911 | 12.0769 |
+| 2005-07 | P7 MLP | 44580 | 0.4727 | 0.8497 | 0.8200 | 0.2428 | 0.4314 | 0.8871 | 11.9688 |
+| 2005-07 | P8 oracle | 44580 | 0.4727 | 1.0000 | 1.0000 | 0.2907 | 0.2385 | 1.0000 | 12.7110 |
+| 2005-08 | P1 random | 44580 | 0.4720 | 0.4951 | 0.4687 | 0.1242 | 0.1283 | 0.4605 | 11.8000 |
+| 2005-08 | P2 geometry LR | 44580 | 0.4720 | 0.5635 | 0.5183 | 0.1362 | 0.1417 | 0.5056 | 11.7771 |
+| 2005-08 | P3 latitude band | 44580 | 0.4720 | 0.5669 | 0.5335 | 0.1582 | 0.2196 | 0.5863 | 11.8021 |
+| 2005-08 | P4 single threshold | 44580 | 0.4720 | 0.7018 | 0.6428 | 0.1849 | 0.3103 | 0.6870 | 11.7729 |
+| 2005-08 | P5 logistic regression | 44580 | 0.4720 | 0.7844 | 0.7335 | 0.2139 | 0.3737 | 0.7962 | 11.7646 |
+| 2005-08 | P6 gradient boosting | 44580 | 0.4720 | 0.8493 | 0.8233 | 0.2404 | 0.4274 | 0.8948 | 11.7667 |
+| 2005-08 | P7 MLP | 44580 | 0.4720 | 0.8491 | 0.8230 | 0.2410 | 0.4301 | 0.8955 | 11.7875 |
+| 2005-08 | P8 oracle | 44580 | 0.4720 | 1.0000 | 1.0000 | 0.2701 | 0.2208 | 1.0000 | 11.8063 |
+| 2005-09 | P1 random | 43140 | 0.4263 | 0.5012 | 0.4267 | 0.1261 | 0.1256 | 0.4207 | 11.8258 |
+| 2005-09 | P2 geometry LR | 43140 | 0.4263 | 0.5714 | 0.4775 | 0.1401 | 0.1542 | 0.4901 | 11.3032 |
+| 2005-09 | P3 latitude band | 43140 | 0.4263 | 0.5506 | 0.4839 | 0.1667 | 0.2148 | 0.5563 | 11.8323 |
+| 2005-09 | P4 single threshold | 43140 | 0.4263 | 0.6787 | 0.5727 | 0.1944 | 0.3005 | 0.6488 | 11.8344 |
+| 2005-09 | P5 logistic regression | 43140 | 0.4263 | 0.7895 | 0.6878 | 0.2274 | 0.3719 | 0.7595 | 11.8194 |
+| 2005-09 | P6 gradient boosting | 43140 | 0.4263 | 0.8558 | 0.8030 | 0.2591 | 0.4722 | 0.8792 | 11.6430 |
+| 2005-09 | P7 MLP | 43140 | 0.4263 | 0.8550 | 0.8024 | 0.2589 | 0.4639 | 0.8864 | 11.5312 |
+| 2005-09 | P8 oracle | 43140 | 0.4263 | 1.0000 | 1.0000 | 0.3000 | 0.2446 | 1.0000 | 11.8301 |
+| 2005-10 | P1 random | 44580 | 0.4182 | 0.4991 | 0.4158 | 0.1326 | 0.1298 | 0.4186 | 12.2661 |
+| 2005-10 | P2 geometry LR | 44580 | 0.4182 | 0.5691 | 0.4747 | 0.1491 | 0.1599 | 0.4826 | 11.9626 |
+| 2005-10 | P3 latitude band | 44580 | 0.4182 | 0.5521 | 0.4785 | 0.1696 | 0.2105 | 0.5356 | 12.2578 |
+| 2005-10 | P4 single threshold | 44580 | 0.4182 | 0.7054 | 0.5970 | 0.2004 | 0.3144 | 0.6366 | 12.1830 |
+| 2005-10 | P5 logistic regression | 44580 | 0.4182 | 0.8036 | 0.7155 | 0.2490 | 0.3942 | 0.7946 | 12.1372 |
+| 2005-10 | P6 gradient boosting | 44580 | 0.4182 | 0.8663 | 0.8093 | 0.2742 | 0.4832 | 0.8838 | 12.0229 |
+| 2005-10 | P7 MLP | 44580 | 0.4182 | 0.8639 | 0.8066 | 0.2717 | 0.4875 | 0.8835 | 11.9148 |
+| 2005-10 | P8 oracle | 44580 | 0.4182 | 1.0000 | 1.0000 | 0.3181 | 0.2575 | 1.0000 | 12.3139 |
+| 2005-11 | P1 random | 43140 | 0.4108 | 0.4997 | 0.4113 | 0.1257 | 0.1223 | 0.4132 | 11.5634 |
+| 2005-11 | P2 geometry LR | 43140 | 0.4108 | 0.5963 | 0.4933 | 0.1621 | 0.1632 | 0.5498 | 11.2387 |
+| 2005-11 | P3 latitude band | 43140 | 0.4108 | 0.5627 | 0.4861 | 0.1706 | 0.2210 | 0.5610 | 11.5742 |
+| 2005-11 | P4 single threshold | 43140 | 0.4108 | 0.6810 | 0.5678 | 0.1890 | 0.2886 | 0.6211 | 11.5763 |
+| 2005-11 | P5 logistic regression | 43140 | 0.4108 | 0.8071 | 0.7112 | 0.2357 | 0.3812 | 0.7818 | 11.4753 |
+| 2005-11 | P6 gradient boosting | 43140 | 0.4108 | 0.8681 | 0.8091 | 0.2658 | 0.4733 | 0.8812 | 11.4839 |
+| 2005-11 | P7 MLP | 43140 | 0.4108 | 0.8671 | 0.8069 | 0.2654 | 0.4655 | 0.8796 | 11.4882 |
+| 2005-11 | P8 oracle | 43140 | 0.4108 | 1.0000 | 1.0000 | 0.3042 | 0.2499 | 1.0000 | 11.5656 |
+| 2005-12 | P1 random | 44580 | 0.4279 | 0.4958 | 0.4263 | 0.1315 | 0.1328 | 0.4216 | 12.3479 |
+| 2005-12 | P2 geometry LR | 44580 | 0.4279 | 0.6001 | 0.5033 | 0.1702 | 0.1743 | 0.5179 | 13.0146 |
+| 2005-12 | P3 latitude band | 44580 | 0.4279 | 0.5670 | 0.5017 | 0.1743 | 0.2335 | 0.5734 | 12.0500 |
+| 2005-12 | P4 single threshold | 44580 | 0.4279 | 0.7266 | 0.6304 | 0.1923 | 0.3270 | 0.7058 | 10.7937 |
+| 2005-12 | P5 logistic regression | 44580 | 0.4279 | 0.8132 | 0.7383 | 0.2519 | 0.4161 | 0.8214 | 12.1750 |
+| 2005-12 | P6 gradient boosting | 44580 | 0.4279 | 0.8735 | 0.8242 | 0.2790 | 0.4879 | 0.8842 | 12.5250 |
+| 2005-12 | P7 MLP | 44580 | 0.4279 | 0.8723 | 0.8222 | 0.2787 | 0.4781 | 0.8887 | 12.4500 |
+| 2005-12 | P8 oracle | 44580 | 0.4279 | 1.0000 | 1.0000 | 0.3396 | 0.2661 | 1.0000 | 13.4354 |
+| 2006-01 | P1 random | 45480 | 0.4212 | 0.5005 | 0.4216 | 0.1228 | 0.1244 | 0.4161 | 11.5041 |
+| 2006-01 | P2 geometry LR | 45480 | 0.4212 | 0.6090 | 0.5255 | 0.1594 | 0.1467 | 0.5419 | 11.4776 |
+| 2006-01 | P3 latitude band | 45480 | 0.4212 | 0.5332 | 0.4759 | 0.1603 | 0.2000 | 0.5434 | 11.5122 |
+| 2006-01 | P4 single threshold | 45480 | 0.4212 | 0.6728 | 0.5642 | 0.1850 | 0.2872 | 0.6277 | 11.5000 |
+| 2006-01 | P5 logistic regression | 45480 | 0.4212 | 0.8042 | 0.7245 | 0.2336 | 0.3759 | 0.7920 | 11.5020 |
+| 2006-01 | P6 gradient boosting | 45480 | 0.4212 | 0.8678 | 0.8132 | 0.2580 | 0.4372 | 0.8778 | 11.4694 |
+| 2006-01 | P7 MLP | 45480 | 0.4212 | 0.8651 | 0.8086 | 0.2580 | 0.4183 | 0.8774 | 11.4735 |
+| 2006-01 | P8 oracle | 45480 | 0.4212 | 1.0000 | 1.0000 | 0.2952 | 0.2500 | 1.0000 | 11.5143 |
+
+### Equal-weight mean, SD and range across months
+
+| policy | auc_mean | auc_std | auc_min | auc_max | capture_mean | capture_std | capture_min | capture_max | minutes_per_orbit_mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P1 random | 0.5000 | 0.0035 | 0.4951 | 0.5055 | 0.1284 | 0.0042 | 0.1228 | 0.1343 | 11.9214 |
+| P2 geometry LR | 0.5774 | 0.0213 | 0.5547 | 0.6090 | 0.1486 | 0.0146 | 0.1264 | 0.1702 | 11.8540 |
+| P3 latitude band | 0.5562 | 0.0115 | 0.5332 | 0.5670 | 0.1658 | 0.0055 | 0.1582 | 0.1743 | 11.8587 |
+| P4 single threshold | 0.6945 | 0.0174 | 0.6728 | 0.7266 | 0.1918 | 0.0065 | 0.1849 | 0.2013 | 11.7895 |
+| P5 logistic regression | 0.7952 | 0.0133 | 0.7785 | 0.8132 | 0.2307 | 0.0145 | 0.2139 | 0.2519 | 11.8592 |
+| P6 gradient boosting | 0.8607 | 0.0093 | 0.8493 | 0.8735 | 0.2581 | 0.0145 | 0.2404 | 0.2790 | 11.8614 |
+| P7 MLP | 0.8589 | 0.0093 | 0.8491 | 0.8723 | 0.2573 | 0.0144 | 0.2410 | 0.2787 | 11.8234 |
+| P8 oracle | 1.0000 | 0.0000 | 1.0000 | 1.0000 | 0.2989 | 0.0227 | 0.2701 | 0.3396 | 12.1490 |
+
+### Sensitivity to the battery (P6, mean across months)
+
+| budget | minutes_per_orbit_mean | capture_mean | capture_std | capture_min | capture_max | precision_mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11 | 11.8614 | 0.2581 | 0.0145 | 0.2404 | 0.2790 | 0.8860 |
+| 18 | 18.5262 | 0.3862 | 0.0209 | 0.3587 | 0.4146 | 0.8487 |
+| 23 | 23.7204 | 0.4769 | 0.0245 | 0.4444 | 0.5106 | 0.8185 |
+
+### Monthly block-bootstrap intervals
+
+Whole-day resampling is performed separately within each month with fixed gates. Below are the P6 intervals; all policies and metrics are in `e10_bootstrap.csv`. Across-fold summaries of interval endpoints are descriptive, not confidence intervals for a pooled all-season score.
+
+| held_out_month | metric | mean | ci_low | ci_high | n_boot |
+| --- | --- | --- | --- | --- | --- |
+| 2005-06 | auc | 0.8546 | 0.8504 | 0.8590 | 1000 |
+| 2005-06 | capture@11min | 0.2419 | 0.2351 | 0.2492 | 1000 |
+| 2005-07 | auc | 0.8500 | 0.8436 | 0.8559 | 1000 |
+| 2005-07 | capture@11min | 0.2461 | 0.2379 | 0.2550 | 1000 |
+| 2005-08 | auc | 0.8493 | 0.8448 | 0.8537 | 1000 |
+| 2005-08 | capture@11min | 0.2403 | 0.2343 | 0.2459 | 1000 |
+| 2005-09 | auc | 0.8558 | 0.8512 | 0.8599 | 1000 |
+| 2005-09 | capture@11min | 0.2591 | 0.2526 | 0.2653 | 1000 |
+| 2005-10 | auc | 0.8663 | 0.8629 | 0.8697 | 1000 |
+| 2005-10 | capture@11min | 0.2741 | 0.2659 | 0.2830 | 1000 |
+| 2005-11 | auc | 0.8681 | 0.8638 | 0.8720 | 1000 |
+| 2005-11 | capture@11min | 0.2657 | 0.2619 | 0.2699 | 1000 |
+| 2005-12 | auc | 0.8735 | 0.8686 | 0.8784 | 1000 |
+| 2005-12 | capture@11min | 0.2788 | 0.2684 | 0.2904 | 1000 |
+| 2006-01 | auc | 0.8677 | 0.8633 | 0.8720 | 1000 |
+| 2006-01 | capture@11min | 0.2581 | 0.2538 | 0.2624 | 1000 |
+
+### Additional seasonal analyses
+
+
+### E4: geometry by training and scoring label
+
+| variable | trained_on | scored_on | auc_mean | capture_mean | capture_min | capture_max | precision_mean | base_rate_mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| preccon | preccon_nadir | preccon_nadir | 0.9343 | 0.7361 | 0.6928 | 0.7801 | 0.0816 | 0.0142 |
+| preccon | preccon_nadir | preccon_radar | 0.9349 | 0.6495 | 0.6158 | 0.6915 | 0.4639 | 0.0917 |
+| preccon | preccon_nadir | preccon_swath | 0.9411 | 0.5479 | 0.5073 | 0.5868 | 0.7700 | 0.1806 |
+| preccon | preccon_radar | preccon_nadir | 0.9386 | 0.7672 | 0.7312 | 0.8007 | 0.0854 | 0.0142 |
+| preccon | preccon_radar | preccon_radar | 0.9423 | 0.6724 | 0.6386 | 0.7103 | 0.4817 | 0.0917 |
+| preccon | preccon_radar | preccon_swath | 0.9502 | 0.5609 | 0.5216 | 0.5988 | 0.7905 | 0.1806 |
+| preccon | preccon_swath | preccon_nadir | 0.9365 | 0.7627 | 0.7232 | 0.8041 | 0.0847 | 0.0142 |
+| preccon | preccon_swath | preccon_radar | 0.9410 | 0.6658 | 0.6338 | 0.7122 | 0.4764 | 0.0917 |
+| preccon | preccon_swath | preccon_swath | 0.9523 | 0.5638 | 0.5257 | 0.6089 | 0.7936 | 0.1806 |
+| prectot | prectot_nadir | prectot_nadir | 0.8408 | 0.4025 | 0.3690 | 0.4374 | 0.5080 | 0.1622 |
+| prectot | prectot_nadir | prectot_radar | 0.8504 | 0.2539 | 0.2378 | 0.2767 | 0.8707 | 0.4406 |
+| prectot | prectot_nadir | prectot_swath | 0.8803 | 0.1883 | 0.1755 | 0.2056 | 0.9732 | 0.6638 |
+| prectot | prectot_radar | prectot_nadir | 0.8340 | 0.3862 | 0.3581 | 0.4162 | 0.4881 | 0.1622 |
+| prectot | prectot_radar | prectot_radar | 0.8607 | 0.2581 | 0.2404 | 0.2790 | 0.8860 | 0.4406 |
+| prectot | prectot_radar | prectot_swath | 0.8921 | 0.1900 | 0.1767 | 0.2079 | 0.9829 | 0.6638 |
+| prectot | prectot_swath | prectot_nadir | 0.8201 | 0.3636 | 0.3294 | 0.3999 | 0.4602 | 0.1622 |
+| prectot | prectot_swath | prectot_radar | 0.8530 | 0.2529 | 0.2312 | 0.2770 | 0.8689 | 0.4406 |
+| prectot | prectot_swath | prectot_swath | 0.8968 | 0.1896 | 0.1758 | 0.2091 | 0.9823 | 0.6638 |
+
+
+### E5: tiers and illumination, 11-minute battery
+
+| tier | regime | capture_mean | capture_std | capture_min | capture_max | realized_duty_mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | day | 0.4772 | 0.0214 | 0.4451 | 0.5151 | 0.2566 |
+| A | night | NA | NA | NA | NA | NA |
+| A | switched | 0.2484 | 0.0143 | 0.2312 | 0.2720 | 0.1277 |
+| A_notau | day | 0.4340 | 0.0176 | 0.4121 | 0.4661 | 0.2559 |
+| A_notau | night | 0.4120 | 0.0300 | 0.3751 | 0.4644 | 0.2554 |
+| A_notau | switched | 0.2372 | 0.0143 | 0.2196 | 0.2630 | 0.1280 |
+| B | day | 0.4225 | 0.0170 | 0.3956 | 0.4419 | 0.2576 |
+| B | night | 0.4018 | 0.0332 | 0.3655 | 0.4674 | 0.2562 |
+| B | switched | 0.2354 | 0.0142 | 0.2175 | 0.2587 | 0.1283 |
+| C | day | 0.3579 | 0.0247 | 0.3287 | 0.4037 | 0.2555 |
+| C | night | 0.3368 | 0.0265 | 0.2929 | 0.3699 | 0.2576 |
+| C | switched | 0.2032 | 0.0110 | 0.1898 | 0.2181 | 0.1284 |
+
+
+### E6: one battery run, split by stratum (11-minute battery)
+
+| stratum | auc_mean | capture_mean | capture_min | capture_max | realized_duty_min | realized_duty_max |
+| --- | --- | --- | --- | --- | --- | --- |
+| land | 0.9073 | 0.2970 | 0.2521 | 0.3535 | 0.0911 | 0.1354 |
+| mid-latitudes >=35 | 0.8494 | 0.2177 | 0.1678 | 0.2646 | 0.0873 | 0.1173 |
+| mixed | 0.8891 | 0.3845 | 0.3393 | 0.4323 | 0.1751 | 0.2109 |
+| ocean | 0.8365 | 0.2286 | 0.2080 | 0.2509 | 0.1147 | 0.1305 |
+| subtropics 23.5-35 | 0.8708 | 0.2165 | 0.1757 | 0.2622 | 0.0730 | 0.1260 |
+| tropics /lat/<23.5 | 0.8632 | 0.3208 | 0.2807 | 0.3514 | 0.1645 | 0.2087 |
+
+
+### E7: label sensitivity, 11-minute battery
+
+| policy | label | auc_mean | average_precision_mean | capture_mean | capture_min | capture_max | base_rate_mean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P5 logistic regression | convective_1_mm_hr | 0.8945 | 0.4228 | 0.5438 | 0.4910 | 0.6019 | 0.0917 |
+| P5 logistic regression | rain_0.1_mm_hr | 0.8895 | 0.9569 | 0.1638 | 0.1565 | 0.1709 | 0.7671 |
+| P5 logistic regression | rain_1_mm_hr | 0.7952 | 0.7199 | 0.2307 | 0.2139 | 0.2519 | 0.4406 |
+| P5 logistic regression | rain_5_mm_hr | 0.8054 | 0.5133 | 0.3282 | 0.2978 | 0.3688 | 0.2190 |
+| P5 logistic regression | training_median_split | 0.8061 | 0.7749 | 0.2161 | 0.2012 | 0.2346 | 0.5002 |
+| P6 gradient boosting | convective_1_mm_hr | 0.9423 | 0.6137 | 0.6725 | 0.6393 | 0.7103 | 0.0917 |
+| P6 gradient boosting | rain_0.1_mm_hr | 0.9258 | 0.9749 | 0.1670 | 0.1585 | 0.1784 | 0.7671 |
+| P6 gradient boosting | rain_1_mm_hr | 0.8607 | 0.8162 | 0.2581 | 0.2404 | 0.2790 | 0.4406 |
+| P6 gradient boosting | rain_5_mm_hr | 0.8644 | 0.6388 | 0.3901 | 0.3556 | 0.4271 | 0.2190 |
+| P6 gradient boosting | training_median_split | 0.8676 | 0.8556 | 0.2373 | 0.2193 | 0.2570 | 0.5002 |
+
+
+### E11: monthly importance mean and range
+
+| feature | auc_drop_mean_mean | auc_drop_mean_std | auc_drop_mean_min | auc_drop_mean_max |
+| --- | --- | --- | --- | --- |
+| cldtmp_mean | 0.0256 | 0.0048 | 0.0184 | 0.0330 |
+| cldtot_mean | 0.0537 | 0.0088 | 0.0438 | 0.0656 |
+| cos_lon | 0.0077 | 0.0006 | 0.0067 | 0.0086 |
+| cos_sh | 0.0019 | 0.0005 | 0.0011 | 0.0027 |
+| land_frac_nadir | 0.0165 | 0.0047 | 0.0089 | 0.0225 |
+| lat | 0.0467 | 0.0035 | 0.0433 | 0.0525 |
+| lwtup_mean | 0.0482 | 0.0056 | 0.0389 | 0.0535 |
+| ocean_frac_nadir | 0.0076 | 0.0024 | 0.0029 | 0.0099 |
+| sin_lon | 0.0062 | 0.0009 | 0.0050 | 0.0073 |
+| sin_sh | 0.0017 | 0.0004 | 0.0014 | 0.0024 |
+| tautot_max | 0.0425 | 0.0085 | 0.0322 | 0.0579 |
+| tautot_mean | 0.1844 | 0.0089 | 0.1723 | 0.1987 |
+
+### Seasonal figures
+
+![Per-month AUC; P8 is an oracle reference.](figures/fy3g/seasonal_lomo/monthly_auc.png)
+
+Per-month AUC; P8 is an oracle reference.
+
+![Per-month capture on the 11-minute battery.](figures/fy3g/seasonal_lomo/monthly_capture.png)
+
+Per-month capture on the 11-minute battery.
+
+![Independent capture curves for all held-out months and policies.](figures/fy3g/seasonal_lomo/seasonal_capture_curves.png)
+
+Independent capture curves for all held-out months and policies.
+
+![Monthly base rate and radar minutes used per orbit.](figures/fy3g/seasonal_lomo/monthly_base_rate_and_duty.png)
+
+Monthly base rate and radar minutes used per orbit.
+
+![Chronological stress test versus equal-weight seasonal mean and range; different estimands.](figures/fy3g/seasonal_lomo/chronological_vs_seasonal.png)
+
+Chronological stress test versus equal-weight seasonal mean and range; different estimands.
+
+![P6 fixed in advance: held-out permutation importance by month.](figures/fy3g/seasonal_lomo/monthly_feature_importance.png)
+
+P6 fixed in advance: held-out permutation importance by month.
+
+
 ## E12: matched seasonal comparison
 
-Both missions hold out the same G5NR weather month and restrict fitting, calibration and testing to |latitude| <= 35.2 degrees. The battery clock also stops outside that band. EarthCARE gets less radar time there, because half of its low-latitude minutes are in eclipse; compare `realized_duty`. The primary labels remain mission-specific; these scores are not a common-footprint instrument contest. The same G5NR weather limits independence.
+All three missions hold out the same G5NR weather month and restrict fitting, calibration and testing to |latitude| <= 35.2 degrees. The battery clock also stops outside that band. EarthCARE gets less radar time there, because half of its low-latitude minutes are in eclipse; compare `realized_duty`. The primary labels remain mission-specific; these scores are not a common-footprint instrument contest. The same G5NR weather limits independence.
 
 | mission | held_out_month | policy | base_rate | auc | average_precision | capture | mass_capture | realized_duty |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -482,6 +716,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2005-06 | P6 gradient boosting | 0.4390 | 0.8600 | 0.8092 | 0.2486 | 0.4433 | 0.1252 |
 | trmm | 2005-06 | P7 MLP | 0.4390 | 0.8580 | 0.8103 | 0.2504 | 0.4338 | 0.1241 |
 | trmm | 2005-06 | P6 Tier B | 0.4390 | 0.7877 | 0.7213 | 0.2249 | 0.4116 | 0.1246 |
+| fy3g | 2005-06 | P5 logistic regression | 0.4904 | 0.8071 | 0.7680 | 0.2128 | 0.4002 | 0.1226 |
+| fy3g | 2005-06 | P6 gradient boosting | 0.4904 | 0.8657 | 0.8450 | 0.2267 | 0.4304 | 0.1221 |
+| fy3g | 2005-06 | P7 MLP | 0.4904 | 0.8625 | 0.8396 | 0.2244 | 0.4169 | 0.1225 |
+| fy3g | 2005-06 | P6 Tier B | 0.4904 | 0.7950 | 0.7703 | 0.2118 | 0.3969 | 0.1226 |
 | earthcare | 2005-07 | P5 logistic regression | 0.1807 | 0.8124 | 0.4838 | 0.3202 | 0.4237 | 0.1002 |
 | earthcare | 2005-07 | P6 gradient boosting | 0.1807 | 0.8671 | 0.6004 | 0.3606 | 0.4567 | 0.1006 |
 | earthcare | 2005-07 | P7 MLP | 0.1807 | 0.8621 | 0.5827 | 0.3470 | 0.4419 | 0.1003 |
@@ -490,6 +728,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2005-07 | P6 gradient boosting | 0.4478 | 0.8645 | 0.8214 | 0.2465 | 0.4302 | 0.1258 |
 | trmm | 2005-07 | P7 MLP | 0.4478 | 0.8607 | 0.8162 | 0.2439 | 0.4147 | 0.1259 |
 | trmm | 2005-07 | P6 Tier B | 0.4478 | 0.7910 | 0.7384 | 0.2245 | 0.4173 | 0.1232 |
+| fy3g | 2005-07 | P5 logistic regression | 0.4900 | 0.8018 | 0.7624 | 0.2211 | 0.4052 | 0.1304 |
+| fy3g | 2005-07 | P6 gradient boosting | 0.4900 | 0.8656 | 0.8451 | 0.2380 | 0.4348 | 0.1295 |
+| fy3g | 2005-07 | P7 MLP | 0.4900 | 0.8641 | 0.8442 | 0.2391 | 0.4131 | 0.1303 |
+| fy3g | 2005-07 | P6 Tier B | 0.4900 | 0.8021 | 0.7790 | 0.2192 | 0.4027 | 0.1257 |
 | earthcare | 2005-08 | P5 logistic regression | 0.1754 | 0.8157 | 0.4840 | 0.3089 | 0.4195 | 0.0983 |
 | earthcare | 2005-08 | P6 gradient boosting | 0.1754 | 0.8713 | 0.6034 | 0.3673 | 0.4626 | 0.0983 |
 | earthcare | 2005-08 | P7 MLP | 0.1754 | 0.8658 | 0.5771 | 0.3643 | 0.4825 | 0.0989 |
@@ -498,6 +740,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2005-08 | P6 gradient boosting | 0.4184 | 0.8635 | 0.8049 | 0.2613 | 0.4757 | 0.1233 |
 | trmm | 2005-08 | P7 MLP | 0.4184 | 0.8602 | 0.7995 | 0.2613 | 0.4745 | 0.1248 |
 | trmm | 2005-08 | P6 Tier B | 0.4184 | 0.7954 | 0.7264 | 0.2375 | 0.4602 | 0.1196 |
+| fy3g | 2005-08 | P5 logistic regression | 0.4783 | 0.8062 | 0.7658 | 0.2119 | 0.3997 | 0.1225 |
+| fy3g | 2005-08 | P6 gradient boosting | 0.4783 | 0.8703 | 0.8515 | 0.2356 | 0.4342 | 0.1223 |
+| fy3g | 2005-08 | P7 MLP | 0.4783 | 0.8664 | 0.8444 | 0.2337 | 0.4215 | 0.1227 |
+| fy3g | 2005-08 | P6 Tier B | 0.4783 | 0.8131 | 0.7926 | 0.2261 | 0.4351 | 0.1209 |
 | earthcare | 2005-09 | P5 logistic regression | 0.1629 | 0.8347 | 0.5003 | 0.3327 | 0.4732 | 0.0922 |
 | earthcare | 2005-09 | P6 gradient boosting | 0.1629 | 0.8830 | 0.6136 | 0.3875 | 0.5034 | 0.0941 |
 | earthcare | 2005-09 | P7 MLP | 0.1629 | 0.8754 | 0.5865 | 0.3864 | 0.5011 | 0.0965 |
@@ -506,6 +752,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2005-09 | P6 gradient boosting | 0.3959 | 0.8742 | 0.8100 | 0.2686 | 0.4944 | 0.1192 |
 | trmm | 2005-09 | P7 MLP | 0.3959 | 0.8702 | 0.8002 | 0.2629 | 0.4767 | 0.1182 |
 | trmm | 2005-09 | P6 Tier B | 0.3959 | 0.8123 | 0.7252 | 0.2474 | 0.4602 | 0.1205 |
+| fy3g | 2005-09 | P5 logistic regression | 0.4435 | 0.8195 | 0.7520 | 0.2235 | 0.4161 | 0.1178 |
+| fy3g | 2005-09 | P6 gradient boosting | 0.4435 | 0.8763 | 0.8393 | 0.2503 | 0.4521 | 0.1219 |
+| fy3g | 2005-09 | P7 MLP | 0.4435 | 0.8722 | 0.8340 | 0.2498 | 0.4372 | 0.1219 |
+| fy3g | 2005-09 | P6 Tier B | 0.4435 | 0.8201 | 0.7694 | 0.2334 | 0.4116 | 0.1217 |
 | earthcare | 2005-10 | P5 logistic regression | 0.1615 | 0.8337 | 0.4801 | 0.3372 | 0.4606 | 0.0964 |
 | earthcare | 2005-10 | P6 gradient boosting | 0.1615 | 0.8739 | 0.5742 | 0.3737 | 0.4735 | 0.0930 |
 | earthcare | 2005-10 | P7 MLP | 0.1615 | 0.8679 | 0.5598 | 0.3687 | 0.4854 | 0.0961 |
@@ -514,6 +764,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2005-10 | P6 gradient boosting | 0.3966 | 0.8700 | 0.8041 | 0.2731 | 0.4880 | 0.1217 |
 | trmm | 2005-10 | P7 MLP | 0.3966 | 0.8649 | 0.7965 | 0.2740 | 0.4731 | 0.1233 |
 | trmm | 2005-10 | P6 Tier B | 0.3966 | 0.8013 | 0.7165 | 0.2552 | 0.4507 | 0.1248 |
+| fy3g | 2005-10 | P5 logistic regression | 0.4463 | 0.8174 | 0.7582 | 0.2242 | 0.4140 | 0.1183 |
+| fy3g | 2005-10 | P6 gradient boosting | 0.4463 | 0.8727 | 0.8335 | 0.2402 | 0.4427 | 0.1176 |
+| fy3g | 2005-10 | P7 MLP | 0.4463 | 0.8708 | 0.8298 | 0.2387 | 0.4330 | 0.1174 |
+| fy3g | 2005-10 | P6 Tier B | 0.4463 | 0.8189 | 0.7718 | 0.2315 | 0.4193 | 0.1208 |
 | earthcare | 2005-11 | P5 logistic regression | 0.1676 | 0.8344 | 0.4998 | 0.3376 | 0.4582 | 0.0998 |
 | earthcare | 2005-11 | P6 gradient boosting | 0.1676 | 0.8749 | 0.5886 | 0.3650 | 0.4807 | 0.0963 |
 | earthcare | 2005-11 | P7 MLP | 0.1676 | 0.8672 | 0.5629 | 0.3650 | 0.4658 | 0.0983 |
@@ -522,6 +776,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2005-11 | P6 gradient boosting | 0.3973 | 0.8763 | 0.8096 | 0.2623 | 0.4821 | 0.1176 |
 | trmm | 2005-11 | P7 MLP | 0.3973 | 0.8744 | 0.8081 | 0.2685 | 0.4708 | 0.1201 |
 | trmm | 2005-11 | P6 Tier B | 0.3973 | 0.8111 | 0.7282 | 0.2451 | 0.4389 | 0.1207 |
+| fy3g | 2005-11 | P5 logistic regression | 0.4512 | 0.8249 | 0.7642 | 0.2287 | 0.4105 | 0.1239 |
+| fy3g | 2005-11 | P6 gradient boosting | 0.4512 | 0.8769 | 0.8413 | 0.2452 | 0.4626 | 0.1213 |
+| fy3g | 2005-11 | P7 MLP | 0.4512 | 0.8720 | 0.8337 | 0.2442 | 0.4450 | 0.1212 |
+| fy3g | 2005-11 | P6 Tier B | 0.4512 | 0.8189 | 0.7780 | 0.2369 | 0.4038 | 0.1239 |
 | earthcare | 2005-12 | P5 logistic regression | 0.1831 | 0.8295 | 0.5167 | 0.3149 | 0.4111 | 0.1002 |
 | earthcare | 2005-12 | P6 gradient boosting | 0.1831 | 0.8646 | 0.5875 | 0.3471 | 0.4242 | 0.1003 |
 | earthcare | 2005-12 | P7 MLP | 0.1831 | 0.8563 | 0.5652 | 0.3343 | 0.4225 | 0.1006 |
@@ -530,6 +788,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2005-12 | P6 gradient boosting | 0.4220 | 0.8727 | 0.8185 | 0.2672 | 0.4660 | 0.1272 |
 | trmm | 2005-12 | P7 MLP | 0.4220 | 0.8721 | 0.8171 | 0.2679 | 0.4455 | 0.1280 |
 | trmm | 2005-12 | P6 Tier B | 0.4220 | 0.7863 | 0.7118 | 0.2382 | 0.4087 | 0.1286 |
+| fy3g | 2005-12 | P5 logistic regression | 0.4873 | 0.8200 | 0.7862 | 0.2166 | 0.3881 | 0.1221 |
+| fy3g | 2005-12 | P6 gradient boosting | 0.4873 | 0.8667 | 0.8447 | 0.2287 | 0.4084 | 0.1236 |
+| fy3g | 2005-12 | P7 MLP | 0.4873 | 0.8644 | 0.8420 | 0.2294 | 0.3979 | 0.1237 |
+| fy3g | 2005-12 | P6 Tier B | 0.4873 | 0.8014 | 0.7761 | 0.2145 | 0.3701 | 0.1236 |
 | earthcare | 2006-01 | P5 logistic regression | 0.1794 | 0.8361 | 0.5187 | 0.3177 | 0.4090 | 0.1009 |
 | earthcare | 2006-01 | P6 gradient boosting | 0.1794 | 0.8746 | 0.6025 | 0.3540 | 0.4315 | 0.1004 |
 | earthcare | 2006-01 | P7 MLP | 0.1794 | 0.8687 | 0.5854 | 0.3549 | 0.4310 | 0.1002 |
@@ -538,6 +800,10 @@ Both missions hold out the same G5NR weather month and restrict fitting, calibra
 | trmm | 2006-01 | P6 gradient boosting | 0.4129 | 0.8663 | 0.8006 | 0.2626 | 0.4635 | 0.1260 |
 | trmm | 2006-01 | P7 MLP | 0.4129 | 0.8654 | 0.8007 | 0.2657 | 0.4553 | 0.1264 |
 | trmm | 2006-01 | P6 Tier B | 0.4129 | 0.7640 | 0.6800 | 0.2274 | 0.4014 | 0.1259 |
+| fy3g | 2006-01 | P5 logistic regression | 0.4697 | 0.8272 | 0.7816 | 0.2260 | 0.4011 | 0.1245 |
+| fy3g | 2006-01 | P6 gradient boosting | 0.4697 | 0.8693 | 0.8385 | 0.2387 | 0.4384 | 0.1244 |
+| fy3g | 2006-01 | P7 MLP | 0.4697 | 0.8663 | 0.8334 | 0.2364 | 0.4156 | 0.1244 |
+| fy3g | 2006-01 | P6 Tier B | 0.4697 | 0.7867 | 0.7508 | 0.2170 | 0.3873 | 0.1239 |
 
 ### Transfer: monthly mean and range, 11-minute battery
 
@@ -553,6 +819,14 @@ Thresholds use target-side **other-seven-month unlabeled scores**, never held-ou
 | earthcare | earthcare | own radar | geometry only | P6 gradient boosting | 0.7072 | 0.6696 | 0.7530 | 0.2347 | 0.1906 | 0.2765 | 0.0980 | 0.0968 | 0.0992 |
 | earthcare | earthcare | own radar | shared cloud + geometry | P5 logistic regression | 0.8270 | 0.8114 | 0.8358 | 0.3230 | 0.3085 | 0.3379 | 0.0983 | 0.0919 | 0.1009 |
 | earthcare | earthcare | own radar | shared cloud + geometry | P6 gradient boosting | 0.8713 | 0.8629 | 0.8828 | 0.3606 | 0.3424 | 0.3893 | 0.0977 | 0.0918 | 0.1003 |
+| earthcare | fy3g | nadir | geometry only | P5 logistic regression | 0.5560 | 0.5450 | 0.5717 | 0.1422 | 0.1227 | 0.1649 | 0.1231 | 0.1214 | 0.1268 |
+| earthcare | fy3g | nadir | geometry only | P6 gradient boosting | 0.6616 | 0.6287 | 0.6867 | 0.2179 | 0.1834 | 0.2354 | 0.1233 | 0.1209 | 0.1312 |
+| earthcare | fy3g | nadir | shared cloud + geometry | P5 logistic regression | 0.7844 | 0.7708 | 0.8005 | 0.3371 | 0.3147 | 0.3577 | 0.1229 | 0.1165 | 0.1299 |
+| earthcare | fy3g | nadir | shared cloud + geometry | P6 gradient boosting | 0.8256 | 0.8153 | 0.8387 | 0.3660 | 0.3459 | 0.3975 | 0.1233 | 0.1178 | 0.1299 |
+| earthcare | fy3g | own radar | geometry only | P5 logistic regression | 0.5800 | 0.5714 | 0.5889 | 0.1393 | 0.1285 | 0.1486 | 0.1231 | 0.1214 | 0.1268 |
+| earthcare | fy3g | own radar | geometry only | P6 gradient boosting | 0.6910 | 0.6490 | 0.7084 | 0.1785 | 0.1593 | 0.1898 | 0.1233 | 0.1209 | 0.1312 |
+| earthcare | fy3g | own radar | shared cloud + geometry | P5 logistic regression | 0.7966 | 0.7823 | 0.8110 | 0.2225 | 0.2120 | 0.2328 | 0.1229 | 0.1165 | 0.1299 |
+| earthcare | fy3g | own radar | shared cloud + geometry | P6 gradient boosting | 0.8505 | 0.8424 | 0.8585 | 0.2326 | 0.2229 | 0.2433 | 0.1233 | 0.1178 | 0.1299 |
 | earthcare | trmm | nadir | geometry only | P5 logistic regression | 0.5536 | 0.5373 | 0.5659 | 0.1374 | 0.1063 | 0.1560 | 0.1238 | 0.1197 | 0.1275 |
 | earthcare | trmm | nadir | geometry only | P6 gradient boosting | 0.6527 | 0.6142 | 0.6744 | 0.2111 | 0.1803 | 0.2332 | 0.1241 | 0.1221 | 0.1281 |
 | earthcare | trmm | nadir | shared cloud + geometry | P5 logistic regression | 0.7973 | 0.7767 | 0.8149 | 0.3624 | 0.3355 | 0.3894 | 0.1237 | 0.1175 | 0.1270 |
@@ -561,6 +835,30 @@ Thresholds use target-side **other-seven-month unlabeled scores**, never held-ou
 | earthcare | trmm | own radar | geometry only | P6 gradient boosting | 0.6735 | 0.6342 | 0.6973 | 0.1775 | 0.1568 | 0.1870 | 0.1241 | 0.1221 | 0.1281 |
 | earthcare | trmm | own radar | shared cloud + geometry | P5 logistic regression | 0.7953 | 0.7792 | 0.8110 | 0.2418 | 0.2289 | 0.2510 | 0.1237 | 0.1175 | 0.1270 |
 | earthcare | trmm | own radar | shared cloud + geometry | P6 gradient boosting | 0.8484 | 0.8404 | 0.8567 | 0.2553 | 0.2407 | 0.2664 | 0.1240 | 0.1201 | 0.1290 |
+| fy3g | earthcare | nadir | geometry only | P5 logistic regression | 0.5643 | 0.5509 | 0.5772 | 0.0977 | 0.0887 | 0.1060 | 0.0984 | 0.0981 | 0.0987 |
+| fy3g | earthcare | nadir | geometry only | P6 gradient boosting | 0.7014 | 0.6593 | 0.7442 | 0.2286 | 0.1815 | 0.2656 | 0.0987 | 0.0976 | 0.1000 |
+| fy3g | earthcare | nadir | shared cloud + geometry | P5 logistic regression | 0.8219 | 0.8086 | 0.8303 | 0.3191 | 0.3095 | 0.3356 | 0.0984 | 0.0934 | 0.1008 |
+| fy3g | earthcare | nadir | shared cloud + geometry | P6 gradient boosting | 0.8657 | 0.8598 | 0.8742 | 0.3540 | 0.3387 | 0.3734 | 0.0982 | 0.0929 | 0.1007 |
+| fy3g | earthcare | own radar | geometry only | P5 logistic regression | 0.5554 | 0.5374 | 0.5771 | 0.1103 | 0.0955 | 0.1202 | 0.0984 | 0.0979 | 0.0988 |
+| fy3g | earthcare | own radar | geometry only | P6 gradient boosting | 0.6953 | 0.6631 | 0.7262 | 0.2199 | 0.1953 | 0.2435 | 0.0983 | 0.0968 | 0.0990 |
+| fy3g | earthcare | own radar | shared cloud + geometry | P5 logistic regression | 0.8216 | 0.8071 | 0.8332 | 0.2753 | 0.2665 | 0.2907 | 0.0984 | 0.0949 | 0.1003 |
+| fy3g | earthcare | own radar | shared cloud + geometry | P6 gradient boosting | 0.8644 | 0.8588 | 0.8729 | 0.3477 | 0.3274 | 0.3766 | 0.0981 | 0.0932 | 0.1006 |
+| fy3g | fy3g | nadir | geometry only | P5 logistic regression | 0.5556 | 0.5433 | 0.5723 | 0.1400 | 0.1193 | 0.1639 | 0.1231 | 0.1197 | 0.1277 |
+| fy3g | fy3g | nadir | geometry only | P6 gradient boosting | 0.6877 | 0.6589 | 0.7194 | 0.2453 | 0.2038 | 0.2759 | 0.1232 | 0.1208 | 0.1272 |
+| fy3g | fy3g | nadir | shared cloud + geometry | P5 logistic regression | 0.7917 | 0.7782 | 0.8076 | 0.3519 | 0.3315 | 0.3745 | 0.1229 | 0.1154 | 0.1310 |
+| fy3g | fy3g | nadir | shared cloud + geometry | P6 gradient boosting | 0.8359 | 0.8267 | 0.8481 | 0.3794 | 0.3506 | 0.4098 | 0.1229 | 0.1174 | 0.1298 |
+| fy3g | fy3g | own radar | geometry only | P5 logistic regression | 0.5958 | 0.5876 | 0.6063 | 0.1460 | 0.1371 | 0.1568 | 0.1231 | 0.1202 | 0.1258 |
+| fy3g | fy3g | own radar | geometry only | P6 gradient boosting | 0.7421 | 0.7041 | 0.7678 | 0.2018 | 0.1847 | 0.2181 | 0.1229 | 0.1192 | 0.1258 |
+| fy3g | fy3g | own radar | shared cloud + geometry | P5 logistic regression | 0.8155 | 0.8018 | 0.8272 | 0.2206 | 0.2119 | 0.2287 | 0.1228 | 0.1178 | 0.1304 |
+| fy3g | fy3g | own radar | shared cloud + geometry | P6 gradient boosting | 0.8704 | 0.8656 | 0.8769 | 0.2379 | 0.2267 | 0.2503 | 0.1228 | 0.1176 | 0.1295 |
+| fy3g | trmm | nadir | geometry only | P5 logistic regression | 0.5543 | 0.5373 | 0.5651 | 0.1348 | 0.1084 | 0.1544 | 0.1246 | 0.1216 | 0.1273 |
+| fy3g | trmm | nadir | geometry only | P6 gradient boosting | 0.6813 | 0.6458 | 0.7190 | 0.2380 | 0.1942 | 0.2670 | 0.1238 | 0.1202 | 0.1296 |
+| fy3g | trmm | nadir | shared cloud + geometry | P5 logistic regression | 0.8037 | 0.7842 | 0.8194 | 0.3776 | 0.3469 | 0.4055 | 0.1238 | 0.1180 | 0.1266 |
+| fy3g | trmm | nadir | shared cloud + geometry | P6 gradient boosting | 0.8469 | 0.8398 | 0.8586 | 0.4045 | 0.3746 | 0.4353 | 0.1240 | 0.1200 | 0.1275 |
+| fy3g | trmm | own radar | geometry only | P5 logistic regression | 0.5905 | 0.5739 | 0.6038 | 0.1561 | 0.1377 | 0.1654 | 0.1237 | 0.1198 | 0.1277 |
+| fy3g | trmm | own radar | geometry only | P6 gradient boosting | 0.7229 | 0.6852 | 0.7503 | 0.2076 | 0.1851 | 0.2183 | 0.1241 | 0.1210 | 0.1271 |
+| fy3g | trmm | own radar | shared cloud + geometry | P5 logistic regression | 0.8143 | 0.7985 | 0.8299 | 0.2402 | 0.2242 | 0.2488 | 0.1238 | 0.1202 | 0.1264 |
+| fy3g | trmm | own radar | shared cloud + geometry | P6 gradient boosting | 0.8671 | 0.8584 | 0.8737 | 0.2609 | 0.2464 | 0.2743 | 0.1234 | 0.1179 | 0.1270 |
 | trmm | earthcare | nadir | geometry only | P5 logistic regression | 0.5627 | 0.5466 | 0.5809 | 0.1018 | 0.0937 | 0.1109 | 0.0983 | 0.0978 | 0.0989 |
 | trmm | earthcare | nadir | geometry only | P6 gradient boosting | 0.7027 | 0.6660 | 0.7457 | 0.2292 | 0.1824 | 0.2750 | 0.0983 | 0.0973 | 0.0995 |
 | trmm | earthcare | nadir | shared cloud + geometry | P5 logistic regression | 0.8219 | 0.8091 | 0.8302 | 0.3189 | 0.3080 | 0.3327 | 0.0984 | 0.0937 | 0.1007 |
@@ -569,6 +867,14 @@ Thresholds use target-side **other-seven-month unlabeled scores**, never held-ou
 | trmm | earthcare | own radar | geometry only | P6 gradient boosting | 0.6960 | 0.6670 | 0.7268 | 0.2173 | 0.1853 | 0.2391 | 0.0984 | 0.0974 | 0.0991 |
 | trmm | earthcare | own radar | shared cloud + geometry | P5 logistic regression | 0.8218 | 0.8083 | 0.8328 | 0.2787 | 0.2681 | 0.2921 | 0.0983 | 0.0952 | 0.1000 |
 | trmm | earthcare | own radar | shared cloud + geometry | P6 gradient boosting | 0.8656 | 0.8603 | 0.8738 | 0.3473 | 0.3327 | 0.3697 | 0.0978 | 0.0922 | 0.1006 |
+| trmm | fy3g | nadir | geometry only | P5 logistic regression | 0.5568 | 0.5384 | 0.5790 | 0.1436 | 0.1230 | 0.1591 | 0.1231 | 0.1220 | 0.1265 |
+| trmm | fy3g | nadir | geometry only | P6 gradient boosting | 0.6918 | 0.6620 | 0.7251 | 0.2466 | 0.2028 | 0.2834 | 0.1228 | 0.1188 | 0.1253 |
+| trmm | fy3g | nadir | shared cloud + geometry | P5 logistic regression | 0.7916 | 0.7782 | 0.8069 | 0.3515 | 0.3336 | 0.3739 | 0.1229 | 0.1157 | 0.1308 |
+| trmm | fy3g | nadir | shared cloud + geometry | P6 gradient boosting | 0.8376 | 0.8285 | 0.8507 | 0.3853 | 0.3581 | 0.4167 | 0.1231 | 0.1182 | 0.1294 |
+| trmm | fy3g | own radar | geometry only | P5 logistic regression | 0.5955 | 0.5866 | 0.6070 | 0.1438 | 0.1338 | 0.1562 | 0.1231 | 0.1201 | 0.1265 |
+| trmm | fy3g | own radar | geometry only | P6 gradient boosting | 0.7427 | 0.7064 | 0.7694 | 0.1998 | 0.1812 | 0.2196 | 0.1230 | 0.1194 | 0.1276 |
+| trmm | fy3g | own radar | shared cloud + geometry | P5 logistic regression | 0.8142 | 0.8007 | 0.8243 | 0.2217 | 0.2135 | 0.2317 | 0.1229 | 0.1181 | 0.1303 |
+| trmm | fy3g | own radar | shared cloud + geometry | P6 gradient boosting | 0.8712 | 0.8663 | 0.8775 | 0.2395 | 0.2274 | 0.2510 | 0.1229 | 0.1171 | 0.1297 |
 | trmm | trmm | nadir | geometry only | P5 logistic regression | 0.5569 | 0.5343 | 0.5723 | 0.1431 | 0.1097 | 0.1701 | 0.1237 | 0.1215 | 0.1255 |
 | trmm | trmm | nadir | geometry only | P6 gradient boosting | 0.6809 | 0.6457 | 0.7214 | 0.2399 | 0.1957 | 0.2725 | 0.1237 | 0.1206 | 0.1295 |
 | trmm | trmm | nadir | shared cloud + geometry | P5 logistic regression | 0.8041 | 0.7851 | 0.8199 | 0.3776 | 0.3477 | 0.4068 | 0.1238 | 0.1181 | 0.1266 |
