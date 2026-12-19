@@ -60,7 +60,7 @@ paper.
   mass-capture is weighted by `prectot_radar_mean`, the mean over the PR swath (rain area × rate)
   (base rate 41.6% overall).
 - **FY-3G primary:** *y_t* = 1 if `prectot_radar` (maximum `prectot` in the PMR swath) ≥ 1 mm/hr,
-  weighted the same way (§5.8) **[dataset pending]**.
+  weighted the same way (§5.8) (base rate 44.1% overall).
 - **Secondary (all):** convective, `preccon` ≥ 1 mm/hr in the radar footprint (EarthCARE 1.2%).
 - **Sensitivity:** thresholds 0.1 and 5 mm/hr, and the median-split `fire` label used by the
   CZML export (0.097 mm/hr on EarthCARE, ~47% positive in the test block).

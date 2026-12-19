@@ -42,7 +42,7 @@ those belong in the paper.
 | **RQ2:** how much rain does a gate catch on a limited battery? | 48.9% of rainy minutes at about 11 radar minutes per orbit: 4.0× random (12.1%), 3.0× geometry-only (16.3%) | E3, E10 | ✅ answered: strong skill, with 46.3 points of headroom left for RL |
 | **RQ3:** does scoring against the imager swath distort results? | positive class 2.2× larger (13.7% → 30.0%); precision inflated from 52.1% to 80.8% | E4 | ✅ answered: yes, strongly |
 | **RQ4:** is it feasible onboard, and does it work at night? | night-capable inputs keep 80–84% of capture; policies need 16–18,300 parameters, ~1 ms per decision | E5, E9 | ✅ answered: yes, timed on a laptop only (§15.9) |
-| **RQ5:** how do the missions compare? | vs. TRMM in shared latitudes: same AUC (0.855 vs. 0.849); a policy moved to TRMM loses ≤ 2.7 points of capture; no significant difference between EarthCARE's local-time windows and other hours | E12 | ◐ answered for TRMM; FY-3G pending |
+| **RQ5:** how do the missions compare? | vs. TRMM in shared latitudes: same AUC (0.855 vs. 0.849); a policy moved to TRMM loses ≤ 2.7 points of capture; no significant difference between EarthCARE's local-time windows and other hours | E12 | ☑ answered for TRMM and FY-3G (FY-3G → EarthCARE transfer ≤ 3.8 points; FY-3G's gate is 1.4–2.8 points worse inside EarthCARE's windows) |
 
 What counts as success here: the paper is a **benchmark** paper. It succeeds when it gives a clean,
 leakage-free bar for an RL policy to beat and explains what sets that bar. It does not need the
@@ -225,7 +225,8 @@ These are limits on the claims, not failures of the experiment. State them in th
 6. **The battery is a scenario, and the gate does not plan for it.** EarthCARE's own power system can
    run its radar almost continuously; the battery models a smaller mission on the same orbit (§5.3). The gate never
    sees the charge. That is deliberate (it is the static bar) and is what the RL follow-up adds.
-7. **Cross-mission comparison (E12)** covers TRMM only; FY-3G is pending its extraction.
+7. **Cross-mission comparison (E12)** covers all three missions inside TRMM's ±35.2°; FY-3G's
+   latitudes beyond that band (46% of its decisions) are not yet compared with EarthCARE's.
 
 ## 15.10 Headline numbers for the abstract and talks
 

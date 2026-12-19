@@ -1,7 +1,7 @@
 # 13. Key Numbers and Where They Come From
 
 **Evaluation scope.** Seasonal leave-one-month-out is the primary seasonal robustness evaluation
-for EarthCARE and TRMM, separately. See [07_experiments.md](07_experiments.md) for the common fold
+for EarthCARE, TRMM and FY-3G, separately. See [07_experiments.md](07_experiments.md) for the common fold
 protocol and [16_seasonal_results.md](16_seasonal_results.md) for generated monthly results.
 The legacy figures and numbers below describe the **Chronological future-season stress test**
 (June–September training, October calibration, November–January testing including the partial
@@ -17,7 +17,8 @@ season-aligned extraction, dataset SHA-256 `9fe09a93c8b0640f73f23d8422f869573ca1
 (`missions/earthcare/data/enrich_report.json`), and the baseline run in
 `missions/earthcare/results/` (`run_meta.json` records the same hash). The earlier extraction
 (351,639 rows, time-shifted weather) is deleted and none of its numbers are used. TRMM numbers are
-in the cross-mission section (E12); FY-3G has no numbers yet.
+in the cross-mission section (E12); FY-3G (extracted December 2026) has its own section below and
+appears in E12.
 
 ## Missions (fixed facts)
 
@@ -33,7 +34,7 @@ in the cross-mission section (E12); FY-3G has no numbers yet.
 | radar swath | nadir only | 247 km (PR, post-boost) | 303 km (PMR, Ku/Ka) | trmm_instruments (verified), yang2025fy3g |
 | passive swath | MSI 150 km | VIRS 833 km | MERSI-RM 1000 km | trmm_instruments (verified), chen2024fy3g |
 | altitude in window | ~394 km | 398.5–400.6 km | 403–411 km (nominal 407) | TLE sets; yang2025fy3g |
-| TLEs / largest gap | 593 / 2 d 13.7 h | 380 / 3 d 0 h 23 min | 823 / 7 d 23 h 37 min (across an orbit raise) | TLE sets |
+| TLEs / largest gap | 593 / 2 d 13.7 h | 380 / 3 d 0 h 23 min | 858 element sets at 823 distinct epochs / 7 d 23 h 37 min (across an orbit raise) | TLE sets |
 | decisions per dataset | 352,800 | 352,800 | 352,800 | 11,760 G5NR steps × 30 |
 
 ## EarthCARE dataset
@@ -99,7 +100,7 @@ Reproduce with the snippet in `04_label_finding.md`.
 | mean eclipse per orbit | 35 / 34 / 32 min | same, Sun position |
 | radar minutes per orbit the battery sustains | 11.5 / 11.7 / 12.1 | sunlit minutes ÷ 5 |
 | sensitivity cases | 18 min (3.2% per radar minute), 23 min (2.5%) | 20% of the whole orbit; RainCube's one orbit in four |
-| P6 radar minutes used per orbit, test block: mean / 95th percentile / maximum | EarthCARE 11.1 / 18 / 24; TRMM 11.5 / 18 / 27 | E3 |
+| P6 radar minutes used per orbit, test block: mean / 95th percentile / maximum | EarthCARE 11.1 / 18 / 24; TRMM 11.5 / 18 / 27; FY-3G 11.9 / 18 / 31 | E3 |
 | real battery use per eclipse with the radar always on | EarthCARE ~11% (calculated), TRMM 14–16% (measured) | earthcare_eoportal, trmm_power |
 | real radar observing time | EarthCARE ~96% of the window (estimate from outage notices); TRMM every orbit | earthcare_cpr_disclaimer, jaxa_cpr_suspension |
 
@@ -146,23 +147,48 @@ Tier A = 13 inputs (`cldtot_mean`, `cldtmp_mean`, `tautot_mean`, `tautot_max`, `
 | top permutation importance (AUC drop) | `tautot_max` 0.207, `tautot_mean` 0.091, `lwtup_mean` 0.052, `cldtot_mean` 0.038 | E11 |
 | best single-feature AUC | `tautot_mean` 0.834, `tautot_max` 0.812, `cldtot_mean` 0.652, `cldtmp_mean` 0.619 (inv.) | E11 |
 
-## Cross-mission comparison, EarthCARE vs. TRMM (`missions/comparison/results/`)
+## FY-3G (`missions/fy3g/results/`)
 
-TRMM dataset SHA-256 `fab9c8c7eb…7e9c01` (`missions/trmm/data/enrich_report.json`). Training and
-testing restricted to |lat| ≤ 35.21° (TRMM's highest latitude): 138,424 EarthCARE and 352,800 TRMM
-decisions. EarthCARE windows = ±1 h of 01:56 and 13:56 local time.
+Dataset SHA-256 `f673f17da3…29de74` (`missions/fy3g/data/enrich_report.json`), 352,800 decisions × 35
+columns; extraction 36.1 h, all 59 blocks complete. Label `prectot_radar` (maximum in the 303 km PMR
+swath) ≥ 1 mm/hr. Seasonal = mean over eight held-out months (`seasonal_lomo/e2_summary.csv`);
+chronological = Nov–Jan test with 1,000 whole-day bootstrap intervals (`e3_capture_table.csv`,
+`e10_bootstrap.csv`).
 
 | quantity | value | source |
 |---|---|---|
-| base rate, own radar label | EarthCARE 17.7% (nadir), TRMM 41.1% (PR swath) | E12 comparison |
-| swath / radar-label positive rate | EarthCARE 2.23×, TRMM 1.54× | E12 comparison |
-| P6 AUC / capture@11min (oracle) | EarthCARE 0.855 / 33.2% (56.7%); TRMM 0.849 / 25.6% (30.9%) | E12 comparison |
-| share of in-band minutes the radar is on (P6) | EarthCARE 10.0%, TRMM 12.5%; half of EarthCARE's in-band minutes are in eclipse | E12 comparison |
-| Tier B retention, 11-minute battery (P6) | EarthCARE 82.8%, TRMM 77.8% | E12 comparison |
-| transfer loss, capture@11min, EarthCARE → TRMM | P6 1.7 points, P5 1.4 (nadir label, shared features); largest to TRMM in any setting 2.7, in either direction 3.4 | E12 transfer |
-| TRMM capture@11min in EarthCARE windows vs. other hours | P6 26.1% vs. 25.5%, gap 0.6 [−1.6, 2.7] points (radar label); −1.8 to +0.6 for every model and label, all intervals include zero | E12 local time |
-| EarthCARE windows' share of local hours / of TRMM rain amount | 16.7% / 17.2% (land 17.3%, ocean 17.1%) | E12 diurnal |
-| TRMM rain-amount peak, local time | land 16:00, ocean 03:00 | E12 diurnal |
+| base rate: PMR swath / MERSI-RM swath / nadir | 44.1% / 66.4% / 16.2% (swath inflation 1.51×) | enrich report, E4 |
+| P6 seasonal: AUC (monthly range) / AP / capture@11min ± SD | 0.861 (0.849–0.874) / 0.816 / 25.8% ± 1.4 | seasonal E2 |
+| seasonal capture@11min: random / P5 / P7 / oracle | 12.8% / 23.1% / 25.7% / 29.9% | seasonal E2 |
+| P6 seasonal mass-capture@11min (oracle) | 45.7% (24.5%) | seasonal E2 |
+| P6 chronological: AUC / capture@11, 18, 23 min | 0.845 [0.842, 0.848] / 25.8% [25.3, 26.4], 38.2%, 47.1% | E3, E10 |
+| chronological oracle capture@11min / base rate in test block | 31.3% / 42.0% | E3, E1 |
+| scoring against MERSI-RM swath (P6, chronological): precision / capture | 84.1% → 96.7% / 25.8% → 19.8% | E4 |
+| switched day/night retention vs. Tier A, seasonal: A−τ / B / C | 95.6% / 94.8% / 81.9% | seasonal E5 |
+| random vs. time-blocked split, P5 AUC | 0.796 vs. 0.797 | E1 |
+
+## Cross-mission comparison, EarthCARE, TRMM and FY-3G (`missions/comparison/results/`)
+
+TRMM dataset SHA-256 `fab9c8c7eb…7e9c01` (`missions/trmm/data/enrich_report.json`). Training and
+testing restricted to |lat| ≤ 35.21° (TRMM's highest latitude): 138,424 EarthCARE, 352,800 TRMM and
+190,089 FY-3G decisions. Adding FY-3G left every EarthCARE and TRMM number unchanged. EarthCARE windows = ±1 h of 01:56 and 13:56 local time.
+
+| quantity | value | source |
+|---|---|---|
+| base rate, own radar label, chronological test block | EarthCARE 17.7% (nadir), TRMM 41.1% (PR swath), FY-3G 46.9% (PMR swath) | E12 comparison |
+| swath / radar-label positive rate | EarthCARE 2.23×, TRMM 1.54×, FY-3G 1.46× | E12 comparison |
+| P6 AUC / capture@11min (oracle) | EarthCARE 0.855 / 33.2% (56.7%); TRMM 0.849 / 25.6% (30.9%); FY-3G 0.848 / 23.0% (26.6%) | E12 comparison |
+| share of in-band minutes the radar is on (P6) | EarthCARE 10.0%, TRMM 12.5%, FY-3G 12.5%; half of EarthCARE's in-band minutes are in eclipse | E12 comparison |
+| Tier B retention, 11-minute battery (P6) | EarthCARE 82.8%, TRMM 77.8%, FY-3G 86.0% | E12 comparison |
+| seasonal, in band: P6 AUC / capture@11min (monthly means) | EarthCARE 0.872 / 36.4%; TRMM 0.868 / 26.1%; FY-3G 0.870 / 23.8% | seasonal E12 |
+| transfer loss, capture@11min, EarthCARE → TRMM | P6 1.7 points, P5 1.4 (nadir label, shared features); largest to TRMM in any setting 2.7 | E12 transfer |
+| transfer loss, EarthCARE → FY-3G | largest in any setting 1.6 points | E12 transfer |
+| transfer between TRMM and FY-3G, shared features | |change| ≤ 0.65 points in every setting (seasonal ≤ 0.6) | E12 transfer |
+| largest transfer loss, any of the six directions | 3.8 points chronological, 4.8 seasonal mean (FY-3G → EarthCARE, P5, own radar labels) | E12 transfer |
+| TRMM capture@11min in EarthCARE windows vs. other hours | P6 26.1% vs. 25.5%, gap 0.6 [−1.6, 2.7] points (radar label); −1.8 to +0.6 for every model and label, all intervals include zero; seasonal P6 mean gap −0.4, both signs across months | E12 local time |
+| FY-3G capture@11min in EarthCARE windows vs. other hours | P6 20.7% vs. 23.5%, gap −2.8 [−5.1, −0.6] points (radar label); −2.8 to −1.6 for every model and label, 1 of 4 intervals excludes zero; seasonal mean gap P5 −1.7, P6 −1.4, P7 −2.3 (negative in 7, 6, 8 of 8 months) | E12 local time |
+| EarthCARE windows' share of local hours / of rain amount | 16.7% / TRMM 17.2% (land 17.3%, ocean 17.1%), FY-3G 17.4% | E12 diurnal |
+| rain-amount peak, local time | TRMM land 16:00, ocean 03:00; FY-3G land 16:00, ocean 04:00 | E12 diurnal |
 
 ## Earlier clustering design (`../clustering_method.md`)
 

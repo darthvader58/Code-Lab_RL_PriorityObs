@@ -79,9 +79,8 @@ run including P7, results in `missions/earthcare/results/`, every EarthCARE numb
 research question in `15_earthcare_results.md`. Verdict: RQ1–RQ4 answered for EarthCARE; RQ5 waits
 for TRMM.
 
-**Update (27 Oct 2026):** TRMM is complete (dataset, E1–E11 with P7, notebook) and E12 compares
-EarthCARE with TRMM (`missions/comparison/`). FY-3G, the third mission, has its code and
-offline checks done (`docs/FY3G_trackwise_method.md`); its extraction has not been run.
+**Status (Dec 2026):** all three missions are complete (dataset, E1–E11 with P7, seasonal LOMO,
+notebook), and E12 compares EarthCARE, TRMM and FY-3G (`missions/comparison/`).
 
 ---
 
@@ -141,22 +140,25 @@ RQ1–RQ4 answer it for each mission separately; RQ5 answers it across missions.
 1. **Three track-wise datasets.** One-minute radar on/off decisions along each mission's real ground
    track (historical TLE sets, 1 s sampling), June 2005 – January 2006 of the GEOS-5 Nature Run
    (G5NR) at 0.0625° / 30 min, matched to G5NR by UTC time of day and day of year. EarthCARE
-   **done** (352,800 decisions, no gaps); TRMM **done** (352,800 decisions); FY-3G **[TO BUILD; code
-   ready, extraction pending]**.
+   **done** (352,800 decisions, no gaps); TRMM **done** (352,800 decisions); FY-3G **done** (352,800
+   decisions).
 2. **A label-geometry finding.** For EarthCARE, scoring against the imager swath instead of the nadir
    radar line inflates the positive rate 2.2× (13.7% → 30.0%), and 54.5% of swath-rainy minutes have
-   no rain under the radar; for TRMM's scanning radar the inflation falls to 1.54×; FY-3G
-   **[TO RUN]**.
+   no rain under the radar; for TRMM's scanning radar the inflation falls to 1.54×, and for FY-3G's
+   to 1.51×.
 3. **Battery-constrained baselines per mission.** Capture on an eclipse-aware battery (§5.3) for random,
    geometry-only, single-threshold, logistic-regression, gradient-boosting, and oracle gates, under both seasonal LOMO and the chronological future-season stress test. The following numbers
    are historical chronological results, not seasonal averages. EarthCARE done: LightGBM AUC 0.893, 48.9% capture on the 11-minute battery; TRMM done:
-   LightGBM AUC 0.849, 25.6% capture (logistic regression 25.0%; oracle 30.9%); FY-3G **[TO RUN]**.
+   LightGBM AUC 0.849, 25.6% capture (logistic regression 25.0%; oracle 30.9%); FY-3G done: LightGBM
+   AUC 0.845, 25.8% capture (logistic regression 24.4%; oracle 31.3%).
 4. **Onboard feasibility per mission.** The same curves for cheap feature tiers, day and night, with
    the compute and memory cost of each policy. EarthCARE done: night-capable inputs keep 84% of
-   capture; policies cost 3 kB – 1 MB and about 1 ms per decision; TRMM done; FY-3G **[TO RUN]**.
+   capture; policies cost 3 kB – 1 MB and about 1 ms per decision; TRMM done; FY-3G done (night-capable
+   inputs keep 85%).
 5. **A cross-mission comparison** of how orbit sampling and radar geometry shape gating skill,
    including whether a policy trained on one mission transfers to another. EarthCARE ↔ TRMM done
-   (loss moving a policy to TRMM ≤ 2.7 points); FY-3G **[TO RUN]**.
+   (loss moving a policy to TRMM ≤ 2.7 points); FY-3G done (≤ 1.6 points from EarthCARE; TRMM ↔
+   FY-3G within 0.65 points).
 
 ## 4. The datasets (→ `03_dataset.md`)
 
@@ -181,7 +183,7 @@ narrow nadir line inside a 150 km imager swath, so a swath label rewards a polic
 could not have measured. On EarthCARE the nadir positive rate is 13.7% vs. 30.0% for the swath at
 ≥ 1 mm/hr, with 54.5% of swath positives having nothing under the radar. A policy trained on nadir
 rain catches 48.9% of nadir rain but only 34.7% of swath rain on the 11-minute battery. For TRMM and FY-3G the radar itself scans 247–303 km, so the gap between radar footprint and
-passive swath is smaller: 1.54× on TRMM; FY-3G **[TO RUN]**.
+passive swath is smaller: 1.54× on TRMM and 1.51× on FY-3G.
 
 ## 6. The baselines (→ `05_baselines.md`)
 

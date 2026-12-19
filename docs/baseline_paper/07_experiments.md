@@ -1,6 +1,6 @@
 # 7. Experiments: seasonal robustness and future-season transfer
 
-EarthCARE and TRMM are separate benchmarks with unchanged datasets, features, mission labels,
+EarthCARE, TRMM and FY-3G are separate benchmarks with unchanged datasets, features, mission labels,
 footprints and model architectures. They use the same evaluation implementation.
 
 **Primary evaluation: seasonal leave-one-month-out (LOMO).** This answers: does the model remain
@@ -60,7 +60,7 @@ actually used, duty, threshold, AUC, average precision, event capture, mass capt
 | E9 | Retain original parameter, operation, serialized-size and inference-time measurements. Seasonal refitting does not warrant a duplicate architecture-cost analysis. | parent `e9_policy_cost.csv` |
 | E10 | At least 1,000 whole-G5NR-day bootstrap draws **within each held-out month**, with each policy's radar on/off record fixed. Shared draws provide paired P6-minus-other comparisons, with P6 prespecified. Report AUC, AP, capture, mass capture, precision and duty. | `e10_bootstrap.csv`, paired and summary files |
 | E11 | P6 prespecified for permutation importance; repeat in every held-out month. Single-feature ranking direction is chosen using training AUC, then frozen for held-out AUC/AP. Report monthly importance and its mean/SD/min/max. | `e11_permutation_importance.csv`, `e11_single_feature_auc.csv` and summaries |
-| E12 | Match held-out weather months and restrict fitting/calibration/testing to the common latitude domain, `|lat| <= 35.2°`. Fit mission-specific policies separately. Cross-mission transfer uses shared features and target-side other-seven-month **unlabeled** calibration scores. Report own-label and common-nadir comparisons separately. The battery clock also stops outside that latitude domain; half of EarthCARE's minutes there are in eclipse, so it gets less radar time than TRMM. Local-time strata split one battery run. | `missions/comparison/results/seasonal_lomo/` |
+| E12 | Match held-out weather months and restrict fitting/calibration/testing to the common latitude domain, `|lat| <= 35.2°`. Fit mission-specific policies separately. Cross-mission transfer uses shared features and target-side other-seven-month **unlabeled** calibration scores. Report own-label and common-nadir comparisons separately. The battery clock also stops outside that latitude domain; half of EarthCARE's minutes there are in eclipse, so it gets less radar time than TRMM. FY-3G enters with its in-band minutes (54% of its decisions); transfer covers all six mission pairs, and FY-3G repeats TRMM's local-time test as a second all-hours orbit. Local-time strata split one battery run. | `missions/comparison/results/seasonal_lomo/` |
 
 Undefined metrics (e.g. AUC with one class, precision with no firings) remain missing rather than
 being replaced with an artificial success or failure. Non-fittable training variants record a

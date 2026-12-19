@@ -26,8 +26,8 @@ detail over three at surface level):
 |---|---|---|
 | 1 | **EarthCARE** ☑ | season-aligned extraction complete (352,800 rows, no gaps); E1–E11 done (18 Oct 2026) |
 | 2 | **TRMM** ☑ | TLE set received ☑; code ready and checked offline ☑ (22 Oct 2026); dataset built with PR-swath labels and VIRS-swath features ☑ (26 Oct 2026); E1–E11 done ☑ |
-| 3 | **FY-3G** ◐ | TLE set received ☑; code ready and checked offline ☑ (27 Oct 2026); dataset built with PMR-swath labels and MERSI-RM-swath features ☐; E1–E11 done ☐ |
-| 4 | comparison | E12 on the completed missions (EarthCARE ↔ TRMM ☑, 26 Oct 2026) |
+| 3 | **FY-3G** ☑ | TLE set received ☑; code ready and checked offline ☑ (27 Oct 2026); dataset built with PMR-swath labels and MERSI-RM-swath features ☑ (18 Dec 2026); E1–E11 and seasonal LOMO done ☑ |
+| 4 | comparison | E12 on the completed missions (EarthCARE ↔ TRMM ☑, 26 Oct 2026; FY-3G added ☑, 18 Dec 2026) |
 
 Open decisions:
 
@@ -50,8 +50,8 @@ and FY-3G as future work in §8.3. The rest of the paper is unchanged.
 2. ☑ Write `run_baselines.py --mission …` producing every table/figure in `11_figures_and_tables.md`.
 3. ☑ Run E2–E11 for EarthCARE; fill `07_experiments.md` and `13_key_numbers.md`. Hardware timing
    (Raspberry Pi–class or flight-representative board) is deferred: Limitation 11, future work 7.
-3a. Repeat stages 2–4 for TRMM (done) and FY-3G as time allows; decide D1 before writing.
-4. Replace every **[TO RUN]** in `00_abstract.md` and `baseline_paper.md`.
+3a. ☑ Repeat stages 2–4 for TRMM and FY-3G; D1 is settled by all three reaching the stage gate.
+4. ☑ Replace every **[TO RUN]** in `00_abstract.md` and `baseline_paper.md`.
 5. Write §10 from the template.
 6. Verify every reference in `09_references.md` from the original source; re-run the literature
    search for the gap statement in §2.7.

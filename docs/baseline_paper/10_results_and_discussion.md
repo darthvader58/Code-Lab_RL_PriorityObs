@@ -2,7 +2,8 @@
 
 The primary seasonal robustness evidence is the generated, per-mission report
 [16_seasonal_results.md](16_seasonal_results.md), sourced from
-`missions/earthcare/results/seasonal_lomo/` and `missions/trmm/results/seasonal_lomo/`.
+`missions/earthcare/results/seasonal_lomo/`, `missions/trmm/results/seasonal_lomo/` and
+`missions/fy3g/results/seasonal_lomo/`.
 The historical numerical tables in [13_key_numbers.md](13_key_numbers.md) and
 [15_earthcare_results.md](15_earthcare_results.md) describe the **Chronological future-season stress
 test**, except their explicitly labeled legacy E2 month-held-out tables. They are retained as
@@ -68,11 +69,11 @@ mean and range rather than declaring a single winter feature ranking universal. 
 score directions are fitted on training data, so a reversed association in a new month is retained
 as a possible failure instead of being corrected with held-out labels.
 
-## 10.5 EarthCARE versus TRMM (E12)
+## 10.5 EarthCARE, TRMM and FY-3G (E12)
 
 Use `missions/comparison/results/seasonal_lomo/` for the seasonal comparison: match the omitted
-weather month and use `|lat| <= 35.2°` for fitting, calibration and testing in both missions.
-EarthCARE and TRMM keep their distinct labels, footprint definitions and fitted policies.
+weather month and use `|lat| <= 35.2°` for fitting, calibration and testing in every mission.
+EarthCARE, TRMM and FY-3G keep their distinct labels, footprint definitions and fitted policies.
 Cross-mission transfer additionally reports a common nadir-label setting and shared features.
 The target calibration scores come from the other seven months, never the held-out month.
 
@@ -80,6 +81,24 @@ Report the source and target dataset hashes. The missions sample the same G5NR w
 is not independent meteorological replication. Different footprints, local times and passive
 features remain relevant even after matching months and latitudes. Historical E12 chronological
 results remain separately labeled; do not mix them into seasonal means.
+
+**What FY-3G adds.** FY-3G is a second scanning radar on a second all-hours orbit, so it tests
+whether TRMM's results belong to TRMM or to the radar class. In the shared band the two agree:
+P6 AUC 0.870 vs. 0.868 and capture 23.8% vs. 26.1% (monthly means), with FY-3G's lower capture
+following its higher base rate (47.0% vs. 41.6%) on the same battery. Policies move between them
+almost freely: with shared cloud features, TRMM → FY-3G and FY-3G → TRMM change capture by less
+than 0.7 points in either label setting. The largest monthly-mean loss in any of the six directions
+is 4.8 points (FY-3G → EarthCARE, logistic regression, own radar labels), where the source label is
+a wide swath and the target a nadir line.
+
+The local-time result does not fully replicate. TRMM's gate does as well inside EarthCARE's windows
+as at other hours (P6 mean gap −0.4 points across months, both signs present). FY-3G's gate is
+slightly worse inside them: P6 −1.4 points, negative in 6 of 8 months (logistic regression −1.7, 7 of
+8; MLP −2.3, 8 of 8), and on the chronological split −2.8 points [−5.1, −0.6]. The effect is small
+next to the gap between any gate and random, but it means EarthCARE's two local times are not
+guaranteed to be representative for every orbit. The windows hold the same share of rain on both
+all-hours missions (17.2% of TRMM's rain amount, 17.4% of FY-3G's, in 16.7% of the hours), so the
+difference lies in how predictable rain is at those hours, not in how much falls.
 
 ## 10.6 Scope of the conclusions and the RL follow-up
 

@@ -11,7 +11,7 @@
 4. *What a Passive Sensor Can Tell a Radar: Budget-Constrained Gating Benchmarks Across EarthCARE,
    TRMM, and FY-3G*
 
-## Abstract (draft — ~250 words; EarthCARE numbers final, replace every [TO RUN] before submission)
+## Abstract (draft — ~250 words; numbers final for all three missions)
 
 Autonomous spacecraft will need to decide onboard which Earth-science observations to prioritize as
 conditions below them change. Spaceborne cloud and precipitation radars are a clear case: they return
@@ -32,11 +32,12 @@ than doubles the positive class (13.7% to 30.0% of minutes at ≥ 1 mm/hr), agai
 scanning radar. Under a leakage-free, time-blocked split, a passive-driven
 prioritization policy on a battery that recharges only in sunlight, and so sustains about 11 radar
 minutes per 92-minute orbit, captures 49% of rainy minutes on EarthCARE (AUC 0.89), 26% on TRMM (AUC
-0.85, where rain fills 41% of minutes and even an oracle reaches only 31%), and [TO RUN]% on FY-3G,
+0.85, where rain fills 41% of minutes and even an oracle reaches only 31%), and 26% on FY-3G (AUC 0.85,
+rain in 42% of minutes, oracle 31%),
 against 16–17% for geometry-only gating on EarthCARE and 12% for random gating. On EarthCARE,
 night-capable inputs retain 84% of that skill. Comparing the missions shows how
 orbit local-time and latitude sampling and radar geometry shape achievable gating skill; a policy
-trained on EarthCARE's two local times loses at most 2.7 points on TRMM [FY-3G TO RUN]. The three benchmarks fix the label, split, metric, and
+trained on EarthCARE's two local times loses at most 2.7 points on TRMM and 1.6 on FY-3G. The three benchmarks fix the label, split, metric, and
 baseline that a sequential reinforcement-learning policy for each mission must beat, as a step toward
 autonomous prioritization of Earth-science observations. Datasets and code are released at [DOI].
 

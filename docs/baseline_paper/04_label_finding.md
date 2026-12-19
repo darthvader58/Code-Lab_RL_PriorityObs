@@ -46,7 +46,7 @@ From the EarthCARE dataset (352,800 decisions, all finite):
 - The gap widens with the threshold: nadir positives are 74% of swath positives at 0.1 mm/hr, 46%
   at 1 mm/hr, and 26% at 10 mm/hr (`../EarthCare_trackwise_method.md` §4.2).
 
-## 4.4 TRMM (done) and FY-3G [TO RUN]
+## 4.4 TRMM and FY-3G
 
 The same comparison for the scanning radars: label = maximum over cells in the PR or PMR swath vs.
 maximum over cells in the VIRS or MERSI-RM swath, with the nadir line as a third geometry.
@@ -59,8 +59,13 @@ against the VIRS swath raises precision from 84.4% to 97.5% and lowers capture f
 19.2% on the 11-minute battery (§5.3); ranking barely moves (AUC 0.849 vs. 0.894). The direction is the same as on EarthCARE, the size
 smaller, because the PR scans 30% of the VIRS swath instead of one model cell.
 
-**FY-3G** [TO RUN]: the PMR covers ~30% of the MERSI-RM swath, so an inflation close to TRMM's is
-expected.
+**FY-3G** (352,800 decisions, `missions/fy3g/data/enrich_report.json`, E4 in
+`missions/fy3g/results/e4_label_geometry.csv`): 44.1% in the PMR swath, 66.4% in the MERSI-RM swath and
+16.2% on the nadir line, an inflation of **1.51×**, as expected from a radar that also scans ~30% of
+its imager's swath. For the gradient-boosting gate trained on the PMR-swath label, scoring against the
+MERSI-RM swath raises precision from 84.1% to 96.7% and lowers capture from 25.8% to 19.8% on the
+11-minute battery (AUC 0.845 vs. 0.877). The two scanning radars agree to within 0.03× in inflation,
+so the effect is set by the footprint-to-swath ratio, not by the orbit.
 
 ## 4.5 Effect on policy evaluation (E4, EarthCARE)
 

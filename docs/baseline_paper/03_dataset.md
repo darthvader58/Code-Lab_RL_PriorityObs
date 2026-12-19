@@ -123,12 +123,12 @@ features are the same kind of cloud proxies, and the swath widths, the radar foo
 variable list change. `solar_hour` now takes all values, so day/night splits (Section 6) have data
 on both sides at every latitude.
 
-## 3.8 FY-3G **[code ready; dataset pending]**
+## 3.8 FY-3G **[done]**
 
 | item | value |
 |---|---|
 | NORAD ID | 56232 |
-| orbit window | 2025-06-01 15:00 – 2026-02-01 15:00 UTC, day-of-year matched as for EarthCARE (historical TLE set, 858 element sets, 2025-05-25 – 2026-02-08; largest gap 7 d 23 h across an orbit raise, allowed by an 8-day limit) |
+| orbit window | 2025-06-01 15:00 – 2026-02-01 15:00 UTC, day-of-year matched as for EarthCARE (historical TLE set, 858 element sets at 823 distinct epochs, 2025-05-25 – 2026-02-08; largest gap 7 d 23 h across an orbit raise, allowed by an 8-day limit) |
 | orbit | 49.99°, precessing; samples all local times; 403–411 km in the window (nominal 407 km) |
 | passive context | MERSI-RM (8 visible/infrared channels, **1000 km** swath, centred) → the same cloud proxies as TRMM over the MERSI-RM swath; `lwtup_mean` stands in for the thermal-infrared window (FY-3G has no broadband radiometer); no forward-view feature; MWRI-RM microwave imager not used |
 | radar footprint | PMR, Ku 13.6 + Ka 35.5 GHz, cross-track scanning, **303 km** swath, 5 km resolution → label `prectot_radar` = max over cells in the PMR swath; `prectot_radar_mean` weights mass-capture |
@@ -141,6 +141,13 @@ IPWG-11 (2024) for the MERSI-RM swath; NSMC for the MERSI-RM channels. Offline c
 TLE set and grid (`../FY3G_trackwise_method.md` §7): measured MERSI-RM width 964–1065 km (it widens
 with latitude, as a fixed scan angle does over an oblate Earth), PMR 292–321 km, every footprint
 covers grid cells.
+
+The extraction (December 2026) produced all 59 blocks: 352,800 decisions × 35 columns, no gaps and no
+invalid labels (`missions/fy3g/data/enrich_report.json`). The only missing values are 3,167
+cloud-top temperatures (0.9%) at cloud-free minutes, as for TRMM (1.9%). Rain ≥ 1 mm/hr is in the PMR
+swath in 44.1% of minutes (TRMM 41.6%), anywhere in the MERSI-RM swath in 66.4%, and at nadir in
+16.2%; land is 26.5% of nadir minutes. 190,089 decisions (54%) lie inside TRMM's ±35.2°, the band
+used for the cross-mission comparison (E12).
 
 **Why FY-3G.** MERSI-RM is a visible/infrared imager like VIRS, so the pipeline, features and label
 carry over unchanged; G5NR produces no microwave brightness temperatures, so a mission whose only
