@@ -84,6 +84,16 @@ limits the independence of E12. Real-data and longer-period studies remain futur
     a different threshold: no policy was trained for it, and the minute-count oracle is not an upper
     bound on it (25.9% of TRMM's swath rain mass against 46.8% for gradient boosting). §8.2.1 gives
     the dynamic program that computes its optimum.
+13. **Operating assumptions (paper: Problem, "Operating assumptions").** Every statement about onboard
+    use is conditional on five assumptions: (A1) an onboard path that brings the minute's imager data
+    to a processor able to switch the radar within seconds, which none of EarthCARE, TRMM or FY-3G has
+    (dynamic targeting closed such a loop only on the small satellite CogniSAT-6); (A2) inputs
+    computed onboard every minute: Tier A needs swath-wide cloud retrievals, Tier B calibrated
+    thermal-infrared brightness temperatures, only Tier C (orbit + land mask) exists today; (A3) a
+    radar cycled minute by minute with no warm-up or thermal limit, whereas flown power-limited
+    schedules switch per orbit (RainCube one orbit in four, CloudSat sunlit part only); (A4) the
+    battery is a scenario; (A5) charge and eclipse timing are known onboard, which holds today. The
+    assumptions do not affect the comparison between gates, only whether the system can be built now.
 
 ## 8.2 Future work: toward onboard sequential decisions
 
@@ -120,7 +130,7 @@ and what result counts as success or failure.
      allocation). Headroom on minute count: 40.7 points on EarthCARE, 4.1–4.4 on the scanning radars
      (upper bounds); on rain amount unknown until the DP is solved.
 - **Decision criterion:** on EarthCARE, beat gradient boosting's 50.0% by more than the monthly
-  bootstrap half-width (±1.1 to ±1.4 points), paired intervals excluding zero in most months, worst
+  bootstrap half-width (±0.9 to ±1.4 points), paired intervals excluding zero in most months, worst
   month reported; otherwise a thresholded classifier is sufficient. Scanning radars: judge on mass
   capture relative to the DP optimum.
 
