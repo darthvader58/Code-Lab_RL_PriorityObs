@@ -2,7 +2,7 @@
 
 ## Title
 
-*Towards Autonomous Earth Science Observations: Passive-Guided Gating Benchmarks of Active Sensors
+*Towards Autonomous Earth Science Observations: Passive-Guided Gating Benchmarks for Active Sensors
 Under a Limited Power Budget* (used in the paper). The title leads with the purpose, autonomous Earth
 science observations, then names the contribution, benchmarks for a passive sensor deciding when an
 active sensor operates, and the constraint, a limited power budget.
