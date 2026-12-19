@@ -161,10 +161,16 @@ chronological = Nov–Jan test with 1,000 whole-day bootstrap intervals (`e3_cap
 | P6 seasonal: AUC (monthly range) / AP / capture@11min ± SD | 0.861 (0.849–0.874) / 0.816 / 25.8% ± 1.4 | seasonal E2 |
 | seasonal capture@11min: random / P5 / P7 / oracle | 12.8% / 23.1% / 25.7% / 29.9% | seasonal E2 |
 | P6 seasonal mass-capture@11min (oracle) | 45.7% (24.5%) | seasonal E2 |
+| P6 seasonal capture@11min by month: range / summer (Jun–Aug) / Sep–Jan | 24.0–27.9% / 24.0–24.6% / 25.8–27.9%; summer base rate 47.2–47.6% | seasonal E2 |
+| P6 whole-day bootstrap 95% interval of monthly capture@11min | half-width ±0.4 (Nov) to ±1.1 (Dec) points | seasonal E10 |
 | P6 chronological: AUC / capture@11, 18, 23 min | 0.845 [0.842, 0.848] / 25.8% [25.3, 26.4], 38.2%, 47.1% | E3, E10 |
 | chronological oracle capture@11min / base rate in test block | 31.3% / 42.0% | E3, E1 |
 | scoring against MERSI-RM swath (P6, chronological): precision / capture | 84.1% → 96.7% / 25.8% → 19.8% | E4 |
+| switched day/night capture@11min, seasonal: A / A−τ / B / C | 24.8% / 23.7% / 23.5% / 20.3% | seasonal E5 |
 | switched day/night retention vs. Tier A, seasonal: A−τ / B / C | 95.6% / 94.8% / 81.9% | seasonal E5 |
+| P6 seasonal by stratum, AUC / capture@11min: land / mixed / ocean | 0.907 / 29.7%; 0.889 / 38.5%; 0.836 / 22.9% | seasonal E6 |
+| P6 seasonal by latitude, AUC / capture@11min: tropics / subtropics / 35–50° | 0.863 / 32.1%; 0.871 / 21.7%; 0.849 / 21.8% | seasonal E6 |
+| permutation importance (AUC drop, monthly mean): top five | mean optical depth 0.184, cloud fraction 0.054, outgoing longwave 0.048, latitude 0.047, maximum optical depth 0.043 | seasonal E11 |
 | random vs. time-blocked split, P5 AUC | 0.796 vs. 0.797 | E1 |
 
 ## Cross-mission comparison, EarthCARE, TRMM and FY-3G (`missions/comparison/results/`)
@@ -180,6 +186,7 @@ testing restricted to |lat| ≤ 35.21° (TRMM's highest latitude): 138,424 Earth
 | P6 AUC / capture@11min (oracle) | EarthCARE 0.855 / 33.2% (56.7%); TRMM 0.849 / 25.6% (30.9%); FY-3G 0.848 / 23.0% (26.6%) | E12 comparison |
 | share of in-band minutes the radar is on (P6) | EarthCARE 10.0%, TRMM 12.5%, FY-3G 12.5%; half of EarthCARE's in-band minutes are in eclipse | E12 comparison |
 | Tier B retention, 11-minute battery (P6) | EarthCARE 82.8%, TRMM 77.8%, FY-3G 86.0% | E12 comparison |
+| base rate, own radar label, in band, seasonal monthly mean | EarthCARE 17.5%, TRMM 41.6%, FY-3G 47.0% (this is the seasonal counterpart of the chronological 46.9% above, not a discrepancy) | seasonal E12 |
 | seasonal, in band: P6 AUC / capture@11min (monthly means) | EarthCARE 0.872 / 36.4%; TRMM 0.868 / 26.1%; FY-3G 0.870 / 23.8% | seasonal E12 |
 | transfer loss, capture@11min, EarthCARE → TRMM | P6 1.7 points, P5 1.4 (nadir label, shared features); largest to TRMM in any setting 2.7 | E12 transfer |
 | transfer loss, EarthCARE → FY-3G | largest in any setting 1.6 points | E12 transfer |

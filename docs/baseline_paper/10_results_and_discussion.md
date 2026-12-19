@@ -85,7 +85,7 @@ results remain separately labeled; do not mix them into seasonal means.
 **What FY-3G adds.** FY-3G is a second scanning radar on a second all-hours orbit, so it tests
 whether TRMM's results belong to TRMM or to the radar class. In the shared band the two agree:
 P6 AUC 0.870 vs. 0.868 and capture 23.8% vs. 26.1% (monthly means), with FY-3G's lower capture
-following its higher base rate (47.0% vs. 41.6%) on the same battery. Policies move between them
+following its higher in-band base rate (47.0% vs. 41.6%, monthly means; 46.9% vs. 41.1% in the chronological test block) on the same battery. Policies move between them
 almost freely: with shared cloud features, TRMM → FY-3G and FY-3G → TRMM change capture by less
 than 0.7 points in either label setting. The largest monthly-mean loss in any of the six directions
 is 4.8 points (FY-3G → EarthCARE, logistic regression, own radar labels), where the source label is
