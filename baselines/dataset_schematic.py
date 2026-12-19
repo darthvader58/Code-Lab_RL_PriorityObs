@@ -4,7 +4,8 @@
 
 (a) One decision on the G5NR grid, in plan view and to scale: EarthCARE's MSI swath for one minute,
     the 60 one-second nadir points and the grid cells they fall in, and the next minute's swath.
-(b) Sensor geometry across the track, to scale on a flat Earth, for the three missions.
+(b) Sensor geometry across the track for the three missions: beams, swaths and altitude to scale on
+    a flat Earth, the spacecraft drawn as an enlarged glyph.
 (c) One real EarthCARE orbit in time: the G5NR snapshot each minute reads, sunlit and eclipse
     minutes, nadir rain, and the charge of the 11-minute battery under the oracle gate.
 
@@ -19,7 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.patches import Polygon, Rectangle
+from matplotlib.patches import Polygon, Rectangle, Wedge
 
 from trackwise_missions import EARTHCARE as X_EC, TRMM as X_TRMM, FY3G as X_FY3G
 from .battery import BUDGETS, MAIN, radar_on
@@ -129,30 +130,75 @@ def panel_plan(ax, key, km_per_decision, n_swath, n_nadir):
         y -= 0.066 * (wrapped.count("\n") + 1) + 0.06
 
 
+ORBIT = {"EarthCARE": "sun-synchronous orbit", "TRMM": "35\u00b0 orbit", "FY-3G": "50\u00b0 orbit"}
+
+
+def satellite(ax, x, y, s=1.0):
+    """A minimal spacecraft drawn with its nadir face at (x, y): a bus, two solar wings, a dish.
+
+    Sizes are in km of the panel but chosen for legibility; the spacecraft is not to scale."""
+    bw, bh = 46 * s, 34 * s                       # bus
+    ax.add_patch(Rectangle((x - bw / 2, y), bw, bh, fc="white", ec=INK, lw=0.9, zorder=6))
+    ax.plot([x - bw / 2, x + bw / 2], [y + 0.55 * bh] * 2, color=INK, lw=0.5, zorder=7)
+    wl, wh, gap = 118 * s, 15 * s, 9 * s         # wings on struts, along the cross-track axis
+    yc = y + bh / 2
+    for side in (-1, 1):
+        x0 = x + side * (bw / 2 + gap)
+        x1 = x0 + side * wl
+        ax.plot([x + side * bw / 2, x0], [yc, yc], color=INK, lw=0.9, zorder=6)
+        ax.add_patch(Rectangle((min(x0, x1), yc - wh / 2), wl, wh, fc=INK2, ec=INK, lw=0.7,
+                               zorder=6))
+        for k in range(1, 4):                     # cell divisions
+            xs = min(x0, x1) + k * wl / 4
+            ax.plot([xs, xs], [yc - wh / 2, yc + wh / 2], color="white", lw=0.6, zorder=7)
+    ax.add_patch(Wedge((x, y), 13 * s, 180, 360, fc=INK, lw=0, zorder=6))   # nadir-facing dish
+
+
+def dimension(ax, a, b, y, color, text):
+    """A width marker under the ground line: |<-- text -->| from a to b at height y."""
+    if b - a > 1:
+        ax.annotate("", xy=(b, y), xytext=(a, y),
+                    arrowprops=dict(arrowstyle="|-|", color=color, lw=1.0,
+                                    shrinkA=0, shrinkB=0, mutation_scale=2.5))
+    else:
+        ax.plot([a], [y], marker="o", ms=3.2, color=color)
+    ax.text((a + b) / 2, y - 22, text, ha="center", va="top", color=INK, fontsize=6.8)
+
+
 def panel_cross(ax, mission, label_passive, label_radar):
-    """(b) Cross-track view looking along the flight direction, flat Earth, to scale."""
+    """(b) Cross-track view looking along the flight direction. Beams and swaths are to scale on a
+    flat Earth; the spacecraft glyph is enlarged."""
     h = mission.altitude_m / 1e3
+    W = 560
     pl, pr = swath_edges(mission.passive, h)
-    ax.add_patch(Polygon([[0, h], [pl, 0], [pr, 0]], fc=PASSIVE, alpha=0.18, ec=PASSIVE, lw=0.8))
+    ax.add_patch(Rectangle((-W, -14), 2 * W, 14, fc=GRID, ec="none", alpha=0.55, zorder=0))
+    ax.plot([-W, W], [0, 0], color=INK2, lw=0.8, zorder=1)
+    ax.add_patch(Polygon([[0, h], [pl, 0], [pr, 0]], fc=PASSIVE, alpha=0.16, ec=PASSIVE, lw=0.8,
+                         zorder=2))
     if mission.radar:
         rl, rr = swath_edges(mission.radar, h)
-        ax.add_patch(Polygon([[0, h], [rl, 0], [rr, 0]], fc=RADAR, alpha=0.45, ec=RADAR, lw=0.8))
-        ax.text(0, -18, f"radar: {label_radar}, {mission.radar.swath_m / 1e3:.0f} km",
-                ha="center", va="top", color=INK, fontsize=7)
-        ax.text(0, -80, f"imager: {label_passive}, {mission.passive.swath_m / 1e3:.0f} km",
-                ha="center", va="top", color=INK, fontsize=7)
+        ax.add_patch(Polygon([[0, h], [rl, 0], [rr, 0]], fc=RADAR, alpha=0.40, ec=RADAR, lw=0.8,
+                             zorder=3))
+        dimension(ax, rl, rr, -30, RADAR, f"{label_radar} radar, {mission.radar.swath_m / 1e3:.0f} km")
     else:
-        ax.plot([0, 0], [0, h], color=RADAR, lw=2.0)
-        ax.text(-14, h * 0.5, f"{label_radar}\nnadir\nbeam", ha="right", va="center", color=INK)
-        ax.text(0, -18, f"radar: {label_radar}, nadir only", ha="center", va="top", color=INK,
-                fontsize=7)
-        ax.text(0, -80, f"imager: {label_passive}, {mission.passive.swath_m / 1e3:.0f} km "
-                f"(\u2212{-pl:.0f} to +{pr:.0f} km)", ha="center", va="top", color=INK, fontsize=7)
-    ax.plot([-560, 560], [0, 0], color=INK2, lw=0.8)
-    ax.plot(0, h, "s", ms=5, color=INK)
-    ax.text(0, h + 18, f"{mission.title}, {h:.0f} km", ha="center", va="bottom", color=INK,
-            fontweight="bold")
-    ax.set(xlim=(-560, 560), ylim=(-140, h + 60), aspect="equal")
+        ax.plot([0, 0], [0, h], color=RADAR, lw=2.0, zorder=3)
+        dimension(ax, 0, 0, -30, RADAR, f"{label_radar} radar, nadir line only")
+        ax.text(pr * 0.62 + 16, h * 0.42, f"{label_passive} tilted\n"
+                f"{mission.passive.roll_deg:.1f}\u00b0 off nadir", ha="left", va="center",
+                color=INK2, fontsize=6.6)
+    extra = "" if mission.radar else f" (\u2212{-pl:.0f} to +{pr:.0f})"
+    dimension(ax, pl, pr, -152, PASSIVE,
+              f"{label_passive} imager, {mission.passive.swath_m / 1e3:.0f} km{extra}")
+    # altitude, to scale, at the left edge
+    xa = -W + 40
+    ax.annotate("", xy=(xa, h), xytext=(xa, 0),
+                arrowprops=dict(arrowstyle="<->", color=INK2, lw=0.7, shrinkA=0, shrinkB=0))
+    ax.text(xa + 14, h / 2, f"{h:.0f} km", rotation=90, ha="left", va="center", color=INK2,
+            fontsize=6.6)
+    satellite(ax, 0, h, s=1.6)
+    ax.text(0, h + 128, mission.title, ha="center", va="bottom", color=INK, fontweight="bold")
+    ax.text(0, h + 120, ORBIT[mission.title], ha="center", va="top", color=INK2, fontsize=6.6)
+    ax.set(xlim=(-W, W), ylim=(-250, h + 185), aspect="equal")
     ax.axis("off")
 
 
@@ -231,8 +277,8 @@ def main(argv=None):
     argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
     df = load(EARTHCARE.data_path, EARTHCARE)
     L, n_swath, n_nadir = geometry_stats(df.sort_values("decision"))
-    fig = plt.figure(figsize=(7.16, 6.9))
-    gs = fig.add_gridspec(3, 3, height_ratios=[1.85, 1.15, 1.75], hspace=0.32, wspace=0.04)
+    fig = plt.figure(figsize=(7.16, 7.5))
+    gs = fig.add_gridspec(3, 3, height_ratios=[1.85, 1.55, 1.75], hspace=0.32, wspace=0.04)
     top = gs[0, :].subgridspec(1, 2, width_ratios=[2.15, 1.0], wspace=0.03)
     panel_plan(fig.add_subplot(top[0, 0]), fig.add_subplot(top[0, 1]), L, n_swath, n_nadir)
     for k, (m, p, r) in enumerate([(X_EC, "MSI", "CPR"), (X_TRMM, "VIRS", "PR"),
@@ -240,8 +286,8 @@ def main(argv=None):
         ax = fig.add_subplot(gs[1, k])
         panel_cross(ax, m, p, r)
         if k == 0:
-            ax.set_title("(b) Sensors across the track (looking along the flight direction, "
-                         "flat Earth, to scale)", loc="left", x=0.0)
+            ax.set_title("(b) Sensors across the track, looking along the flight path (to scale; "
+                         "spacecraft enlarged)", loc="left", x=0.0)
     info = panel_time(fig.add_subplot(gs[2, :]), df)
     out = ROOT / "docs" / "baseline_paper" / "figures" / "dataset_schematic.png"
     fig.savefig(out, dpi=300, bbox_inches="tight")
