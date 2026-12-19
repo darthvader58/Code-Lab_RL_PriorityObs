@@ -1,45 +1,49 @@
 # 0. Title, Abstract, Keywords
 
-## Title options
+## Title
 
-1. *Benchmarks for Autonomous Prioritization of Spaceborne Radar Observations: EarthCARE, TRMM, and
-   FY-3G* (preferred if all three missions are completed)
-2. *Can a Passive Imager Tell a Nadir Radar When to Fire? A Track-Wise Benchmark from EarthCARE
-   Geometry and the GEOS-5 Nature Run* (fallback if the paper is EarthCARE-only)
-3. *Passive-Informed Gating of Battery-Limited Spaceborne Precipitation Radars Across Three Mission
-   Geometries*
-4. *What a Passive Sensor Can Tell a Radar: Budget-Constrained Gating Benchmarks Across EarthCARE,
-   TRMM, and FY-3G*
+*When to Fire a Spaceborne Radar: Track-Wise Gating Benchmarks* (used in the paper). The mission
+names are left to the abstract and keywords. A longer alternative that names the constraint:
+*When to Fire a Battery-Limited Spaceborne Radar: Track-Wise Gating Benchmarks*.
 
-## Abstract (draft — ~250 words; numbers final for all three missions)
+## Abstract
 
-Autonomous spacecraft will need to decide onboard which Earth-science observations to prioritize as
-conditions below them change. Spaceborne cloud and precipitation radars are a clear case: they return
-information passive sensors cannot, but they are expensive to operate, and on power-limited future
-platforms a radar's battery may carry it for only part of each orbit. We ask what baseline skill static
-policies achieve in prioritizing when to activate a spacecraft's radar using only its passive sensors,
-and how its orbit and radar footprint shape that baseline. The passive sensors see only clouds, so
-the decision is detection prioritization: will the radar find precipitation now? We introduce three
-track-wise benchmarks for this decision, one for each of three missions that pair a radar with a
-visible/infrared imager on one spacecraft and together sample every local time to ±50° latitude and
-two local times beyond it: EarthCARE (nadir cloud radar, sun-synchronous orbit, two local times), TRMM (scanning
-precipitation radar, 35° precessing orbit), and FY-3G (dual-frequency scanning radar, 50° precessing
-orbit). For each mission, one-minute radar on/off
-opportunities are generated along the real ground track from historical orbital elements over eight
-months of the 7 km GEOS-5 Nature Run, matched by time of day and season. Each mission is trained and
-evaluated separately. We show that scoring EarthCARE's nadir radar against imager-swath truth more
-than doubles the positive class (13.7% to 30.0% of minutes at ≥ 1 mm/hr), against 1.5× for TRMM's
-scanning radar. Under a leakage-free, time-blocked split, a passive-driven
-prioritization policy on a battery that recharges only in sunlight, and so sustains about 11 radar
-minutes per 92-minute orbit, captures 49% of rainy minutes on EarthCARE (AUC 0.89), 26% on TRMM (AUC
-0.85, where rain fills 41% of minutes and even an oracle reaches only 31%), and 26% on FY-3G (AUC 0.85,
-rain in 42% of minutes, oracle 31%),
-against 16–17% for geometry-only gating on EarthCARE and 12% for random gating. On EarthCARE,
-night-capable inputs retain 84% of that skill. Comparing the missions shows how
-orbit local-time and latitude sampling and radar geometry shape achievable gating skill; a policy
-trained on EarthCARE's two local times loses at most 2.7 points on TRMM and 1.6 on FY-3G. The three benchmarks fix the label, split, metric, and
-baseline that a sequential reinforcement-learning policy for each mission must beat, as a step toward
-autonomous prioritization of Earth-science observations. Datasets and code are released at [DOI].
+The abstract follows the order of the FURI proposal and poster introductions: why the problem
+matters, what earlier work did, the gap it leaves, the purpose, the research question stated
+outright, the method, the results, and the assumptions the results rest on.
+
+Spaceborne cloud and precipitation radars measure the vertical structure of storms that passive
+imagers can only infer, but a radar is usually the most power-hungry instrument on its spacecraft. On
+a small, battery-limited platform it can run for only part of each orbit, so the choice of minutes
+decides what it observes. Dynamic-targeting studies have shown that an onboard planner can point a
+steerable radar at storms found by a lookahead radiometer, and that planners trained by imitation or
+reinforcement learning beat hand-written heuristics. Those studies, however, credit the radar with
+rain outside its footprint and recharge its battery at every step, although more than a third of
+each orbit is spent in shadow; we know of no benchmark for a fixed radar that can only be switched on
+or off. This paper builds that benchmark, and the static baseline that an onboard learning policy
+would have to beat, around one research question: with a battery that allows about 11 radar minutes
+per 92-minute orbit, what share of the minutes with at least 1 mm/h of precipitation in the radar's
+footprint can a gate that sees only the co-located visible/infrared imager catch, and how do the
+orbit and the footprint change that share? We generate three datasets of 352,800 one-minute
+decisions along the real ground tracks of EarthCARE (nadir radar, sun-synchronous orbit), TRMM and
+FY-3G (scanning radars, 35° and 50° orbits) over eight months of the 7 km GEOS-5 Nature Run, and
+compare eight gates, from random gating to a label oracle, by leave-one-month-out evaluation. On
+EarthCARE, gradient boosting catches 50.0 ± 2.4% of rainy minutes (AUC 0.897), four times random
+gating's 12.3%, against 90.7% for the oracle. On TRMM and FY-3G, where rain fills 42–44% of minutes,
+it catches 26.1% and 25.8% against oracles of 30.5% and 29.9%: the footprint and the battery, not
+the classifier, limit the gain. Scoring EarthCARE against rain anywhere in the imager's swath would
+double the positive class and inflate precision from 56% to 84%. Thermal-infrared-like inputs,
+available at night, keep 90–95% of the capture, and gates move between the two scanning radars with
+under 0.7 points of change. The results assume an onboard link from imager to radar and
+minute-by-minute switching, which these missions lack; under those assumptions they set the bar for a
+reinforcement-learning policy on the same battery.
+
+Sources: capture, AUC and oracle values from the main results table (seasonal leave-one-month-out); label
+inflation from the label-geometry table; 90–95% is Tier B's retention of day/night-switched capture
+(EarthCARE 90%, TRMM 94%, FY-3G 95%); 0.7 points is the largest gradient-boosting transfer change
+between TRMM and FY-3G (0.6 seasonal, 0.65 chronological). The abstract is about 360 words, above
+the 150–250 words IEEE journals ask for; for such a venue, shorten the method and results sentences
+first and keep the gap, purpose and research question.
 
 ## Keywords
 
