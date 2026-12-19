@@ -156,9 +156,10 @@ Each entry below was checked online in December 2026 against the source named in
   — Key facts used: NASA/JAXA, 1997–2015; PR (active), TMI and VIRS (passive) on one spacecraft;
   non-sun-synchronous, 35° inclination, ~46-day precession relative to the Sun; tropical/subtropical
   coverage; instruments differ in resolution and swath.
-- ? **[kummerow1998trmm]** Kummerow, C., Barnes, W., Kozu, T., Shiue, J., Simpson, J. *The Tropical
+- ✓✓ **[kummerow1998trmm]** Kummerow, C., Barnes, W., Kozu, T., Shiue, J., Simpson, J. *The Tropical
   Rainfall Measuring Mission (TRMM) Sensor Package.* Journal of Atmospheric and Oceanic Technology,
-  15(3), 809–817, 1998. — details from recall; confirm volume, pages, and DOI before citing.
+  15(3), 809–817, 1998. doi:10.1175/1520-0426(1998)015<0809:TTRMMT>2.0.CO;2 — Checked (Dec 2026):
+  AMS/GPM listing.
 - ✓ **[celestrak_satcat]** CelesTrak SATCAT and special data requests (historical element sets).
   https://celestrak.org — Key facts used (checked Oct 2026): NORAD IDs EarthCARE 59908 (2024-101A),
   TRMM 25063 (1997-074A, launched 1997-11-27, re-entered 2015-06-16), FY-3G 56232 (2023-055A, launched 2023-04-16; set requested
@@ -195,9 +196,17 @@ Each entry below was checked online in December 2026 against the source named in
   land precipitation; **known flaw: split ITCZ and a weaker-than-observed Hadley circulation.**
 - ✓ **[g5nr_docs]** GMAO, *GEOS-5 Nature Run, Ganymed Release* documentation.
   https://gmao.gsfc.nasa.gov/global_mesoscale/7km-G5NR/docs
-- ✓ **[lemoigne2017tatc]** Le Moigne, J., et al. *Tradespace Analysis Tool for Designing
-  Constellations (TAT-C).* IGARSS 2017 — not located in IEEE Xplore yet; a related NTRS paper exists:
-  https://ntrs.nasa.gov/citations/20180005607
+- ✓✓ **[lemoigne2017tatc]** Le Moigne, J., Dabney, P., de Weck, O., Foreman, V., Grogan, P., Holland, M.,
+  Hughes, S., Nag, S. *Tradespace Analysis Tool for Designing Constellations (TAT-C).* Proc. IGARSS
+  2017, 1181–1184. — Checked (Dec 2026): DBLP record conf/igarss/MoigneDWFGHHN17 (no DOI found).
+  Related NTRS paper: https://ntrs.nasa.gov/citations/20180005607
+- ✓✓ **[trmm_ceres]** NASA GPM, *TRMM: CERES.* https://gpm.nasa.gov/TRMM/CERES — Key fact used: CERES
+  on TRMM operated only in January–August 1998 and March 2000.
+- ✓✓ **[ke2017lightgbm]** Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.-Y.
+  *LightGBM: A Highly Efficient Gradient Boosting Decision Tree.* Advances in Neural Information
+  Processing Systems 30 (NIPS 2017), 3146–3154. — Checked (Dec 2026): NeurIPS proceedings metadata.
+- ✓✓ **[pedregosa2011sklearn]** Pedregosa, F., et al. *Scikit-learn: Machine Learning in Python.*
+  Journal of Machine Learning Research, 12(85), 2825–2830, 2011. — Checked (Dec 2026): JMLR page.
 
 ## Methods (cite if used)
 
